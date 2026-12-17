@@ -8,7 +8,6 @@
 {{- $defaultPager := site.Params.pagerSize | default 8 -}}
 {{- $isAll := eq $fk "all" -}}
 {{- $isFiltered := and (ne $fk "") (not $isAll) -}}
-{{- $hasFilters := ne $key "datasets" -}}
 {{- $meta := partialCached "listing-meta.html" $key $key -}}
 
 <section class="listing-hero{{ if eq $key "datasets" }} datasets-hero{{ end }}">
@@ -21,23 +20,18 @@
   </div>
   <p>{{ $secPage.Params.lead | default $secPage.Description }}</p>
   <div class="listing-controls" data-listing="{{ $key }}" data-empty-label="{{ $emptyLabel }}">
-    {{- if $hasFilters }}
     <input type="checkbox" id="filter-toggle" class="filter-toggle" aria-label="Filter {{ $label }}"{{ if $isFiltered }} checked{{ end }} autocomplete="off" />
-    {{- end }}
     <div class="listing-search" role="search">
       <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
       <input type="search" class="listing-search__input" placeholder="Search {{ $label }}…" aria-label="Search {{ $label }}" autocomplete="off" />
       <button type="button" class="listing-search__clear" aria-label="Clear search" hidden>
         <i class="ph ph-x" aria-hidden="true"></i>
       </button>
-      {{- if $hasFilters }}
       <label for="filter-toggle" class="listing-search__filter{{ if $isFiltered }} is-active{{ end }}" title="Filter {{ $label }}">
         <i class="ph ph-funnel" aria-hidden="true"></i>
       </label>
-      {{- end }}
     </div>
 
-    {{- if $hasFilters }}
     <div class="listing-filters" id="listing-filters">
       <a class="filter-chip" href="{{ $baseHref }}" aria-pressed="{{ eq $fk "" }}">All</a>
       {{- if or $isAll (gt $meta.count $defaultPager) }}
@@ -55,6 +49,14 @@
         {{- range $chips -}}
           {{- $act := or (and (eq $fk "upcoming") (eq .label "Upcoming")) (and (eq $fk "type") (eq (urlize $fv) .slug)) -}}
       <a class="filter-chip" href="{{ cond $act $baseHref (.path | relURL) }}" aria-pressed="{{ $act }}">{{ .label }}</a>
+        {{- end -}}
+
+      {{- else if eq $key "datasets" -}}
+        {{- $fvSlug := urlize $fv -}}
+        {{- range $meta.categories -}}
+          {{- $act := and (eq $fk "category") (eq $fvSlug .key) -}}
+          {{- $href := cond $act $baseHref (printf "datasets/category/%s/" .key | relURL) -}}
+      <a class="filter-chip" href="{{ $href }}" aria-pressed="{{ $act }}">{{ .name }}</a>
         {{- end -}}
 
       {{- else -}}
@@ -115,7 +117,23 @@
         </div>
       </details>
       {{- end -}}
+
+      {{- if gt (len $meta.formats) 0 -}}
+        {{- $fmtAct := eq $fk "format" -}}
+      <details class="filter-dropdown" name="listing-filter-dropdown">
+        <summary class="filter-chip{{ if $fmtAct }} is-active{{ end }}">
+          <span>{{ cond $fmtAct $fv "All formats" }}</span>
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </summary>
+        <div class="filter-dropdown__menu">
+          <a href="{{ $baseHref }}"{{ if not $fmtAct }} aria-current="page"{{ end }}>All formats</a>
+          {{- range $meta.formats -}}
+            {{- $cur := and $fmtAct (eq (urlize $fv) .key) -}}
+          <a href="{{ printf "datasets/format/%s/" .key | relURL }}"{{ if $cur }} aria-current="page"{{ end }}>{{ .name }}</a>
+          {{- end -}}
+        </div>
+      </details>
+      {{- end -}}
     </div>
-    {{- end }}
   </div>
 </section>

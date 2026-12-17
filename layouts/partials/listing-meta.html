@@ -28,6 +28,8 @@
 {{- end -}}
 
 {{- $slugs := dict -}}
+{{- $categories := slice -}}
+{{- $formats := slice -}}
 {{- if eq $key "events" -}}
   {{- range $pages -}}
     {{- range .Params.types -}}
@@ -35,6 +37,25 @@
       {{- $slugs = merge $slugs (dict $s true) -}}
     {{- end -}}
   {{- end -}}
+{{- else if eq $key "datasets" -}}
+  {{- $catMap := dict -}}
+  {{- $fmtMap := dict -}}
+  {{- range $pages -}}
+    {{- range .Params.categories -}}
+      {{- $catMap = merge $catMap (dict (urlize .) .) -}}
+    {{- end -}}
+    {{- range .Params.formats -}}
+      {{- $fmtMap = merge $fmtMap (dict (urlize .) .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $s, $v := $catMap -}}
+    {{- $categories = $categories | append (dict "key" $s "name" $v) -}}
+  {{- end -}}
+  {{- $categories = sort $categories "name" "asc" -}}
+  {{- range $s, $v := $fmtMap -}}
+    {{- $formats = $formats | append (dict "key" $s "name" $v) -}}
+  {{- end -}}
+  {{- $formats = sort $formats "name" "asc" -}}
 {{- else if or (eq $key "blogs") (eq $key "projects") -}}
   {{- range $pages -}}
     {{- range .Params.tags -}}
@@ -44,4 +65,4 @@
   {{- end -}}
 {{- end -}}
 
-{{- return (dict "count" (len $pages) "years" $years "authors" $authors "slugs" $slugs) -}}
+{{- return (dict "count" (len $pages) "years" $years "authors" $authors "slugs" $slugs "categories" $categories "formats" $formats) -}}

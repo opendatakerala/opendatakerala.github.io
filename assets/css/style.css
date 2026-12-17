@@ -1441,7 +1441,7 @@ a.logo:hover { opacity: 0.85; }
   gap: 2.5rem;
 }
 
-.dataset-detail__content { min-width: 0; display: flex; flex-direction: column; gap: 2.5rem; }
+.dataset-detail__content { min-width: 0; display: flex; flex-direction: column; gap: 5rem; }
 
 .dataset-detail__header { display: flex; flex-direction: column; align-items: flex-start; gap: 1.875rem; }
 .dataset-detail__header h1 { line-height: 1.15; }
@@ -1521,6 +1521,8 @@ a.logo:hover { opacity: 0.85; }
 }
 .dataset-toc__nav { display: flex; flex-direction: column; gap: 0.75rem; }
 .dataset-toc__nav a { color: var(--copy); font-size: 1rem; font-weight: 500; line-height: 1.4; transition: color 0.2s ease; }
+.dataset-detail a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 .dataset-toc__nav a:hover,
 .dataset-detail:not(:has(.detail-section:target)) .dataset-toc__nav a:first-child,
 .dataset-detail:has(#download:target) .dataset-toc__nav a[href="#download"],
@@ -1606,11 +1608,16 @@ a.logo:hover { opacity: 0.85; }
 
 .article-body hr { border: 0; border-top: 1px solid var(--line); }
 
-.article-body a,
+.article-body a {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
 .detail-prose a,
 .metadata-row dd a {
   color: var(--teal);
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 3px;
   transition: color 0.2s ease;
 }
@@ -2070,7 +2077,6 @@ footer {
   .dataset-formats { justify-content: flex-start; }
 
   .dataset-detail { width: 100%; padding-inline: 1rem; }
-  .dataset-detail__content { gap: 1.875rem; }
   .dataset-detail__header { gap: 1.5rem; }
   .download-card { flex-direction: column; align-items: stretch; gap: 1.25rem; border-radius: 1.25rem; }
   .download-card__body { gap: 0.625rem; }

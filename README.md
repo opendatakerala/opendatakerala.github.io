@@ -17,6 +17,7 @@ This site is built with [Hugo](https://gohugo.io/) (`v0.126+` for Content Adapte
 ### 2. Content Adapters (`_content.gotmpl`)
 Built-in Hugo taxonomies are disabled (`disableKinds = ["taxonomy", "term"]`). Instead, Content Adapters scan the front matter of each section's published `.md` files (skipping `draft: true` unless `-D` is passed) to pre-render static filter pages:
 - `content/blog/_content.gotmpl` → `/blog/all/`, `/blog/tag/<tag>/`, `/blog/author/<author>/`, `/blog/year/<year>/`
+- `content/datasets/_content.gotmpl` → `/datasets/all/`, `/datasets/category/<category>/`, `/datasets/format/<format>/`
 - `content/events/_content.gotmpl` → `/events/all/`, `/events/upcoming/`, `/events/type/<type>/`, `/events/year/<year>/`
 - `content/projects/_content.gotmpl` → `/projects/all/`, `/projects/tag/<tag>/`
 
