@@ -39,23 +39,29 @@
       {{- end }}
 
       {{- if eq $key "events" -}}
-        {{- $chips := slice (dict "label" "Upcoming" "path" "events/upcoming/" "slug" "") -}}
+        {{- $chips := slice (dict "label" "Upcoming" "path" (printf "%supcoming/" $baseHref) "slug" "") -}}
+        {{- $fvSlug := urlize $fv -}}
+        {{- $inQuick := false -}}
         {{- range (slice "Conference" "Open Data Day" "Workshop" "Meetup") -}}
           {{- $slug := urlize . -}}
           {{- if index $meta.slugs $slug -}}
-            {{- $chips = $chips | append (dict "label" . "path" (printf "events/type/%s/" $slug) "slug" $slug) -}}
+            {{- if and (eq $fk "type") (eq $fvSlug $slug) -}}{{- $inQuick = true -}}{{- end -}}
+            {{- $chips = $chips | append (dict "label" . "path" (printf "%stype/%s/" $baseHref $slug) "slug" $slug) -}}
           {{- end -}}
         {{- end -}}
+        {{- if and (eq $fk "type") (not $inQuick) -}}
+          {{- $chips = $chips | append (dict "label" $fv "path" "" "slug" $fvSlug) -}}
+        {{- end -}}
         {{- range $chips -}}
-          {{- $act := or (and (eq $fk "upcoming") (eq .label "Upcoming")) (and (eq $fk "type") (eq (urlize $fv) .slug)) -}}
-      <a class="filter-chip" href="{{ cond $act $baseHref (.path | relURL) }}" aria-pressed="{{ $act }}">{{ .label }}</a>
+          {{- $act := or (and (eq $fk "upcoming") (eq .label "Upcoming")) (and (eq $fk "type") (eq $fvSlug .slug)) -}}
+      <a class="filter-chip" href="{{ cond $act $baseHref .path }}" aria-pressed="{{ $act }}">{{ .label }}</a>
         {{- end -}}
 
       {{- else if eq $key "datasets" -}}
         {{- $fvSlug := urlize $fv -}}
         {{- range $meta.categories -}}
           {{- $act := and (eq $fk "category") (eq $fvSlug .key) -}}
-          {{- $href := cond $act $baseHref (printf "datasets/category/%s/" .key | relURL) -}}
+          {{- $href := cond $act $baseHref (printf "%scategory/%s/" $baseHref .key) -}}
       <a class="filter-chip" href="{{ $href }}" aria-pressed="{{ $act }}">{{ .name }}</a>
         {{- end -}}
 
@@ -63,7 +69,6 @@
         {{- $quick := cond (eq $key "projects")
           (slice "#Governance" "#OpenStreetMap" "#LSGI" "#Election" "#Wikidata" "#Culture" "#Malayalam" "#Health" "#Transit")
           (slice "#OpenData" "#OpenStreetMap" "#OSMKerala" "#Wikidata" "#LSGI" "#OpenDataDay" "#Covid19" "#Governance") -}}
-        {{- $tagPrefix := cond (eq $key "projects") "projects/tag" "blog/tag" -}}
         {{- $fvSlug := strings.TrimPrefix "#" $fv | urlize -}}
         {{- $inQuick := false -}}
         {{- range $quick -}}
@@ -71,7 +76,7 @@
           {{- if index $meta.slugs $slug -}}
             {{- $act := and (eq $fk "tag") (eq $fvSlug $slug) -}}
             {{- if $act -}}{{- $inQuick = true -}}{{- end -}}
-            {{- $href := cond $act $baseHref (printf "%s/%s/" $tagPrefix $slug | relURL) -}}
+            {{- $href := cond $act $baseHref (printf "%stag/%s/" $baseHref $slug) -}}
       <a class="filter-chip" href="{{ $href }}" aria-pressed="{{ $act }}">{{ . }}</a>
           {{- end -}}
         {{- end -}}
@@ -112,7 +117,7 @@
           <a href="{{ $baseHref }}"{{ if not $authAct }} aria-current="page"{{ end }}>All authors</a>
           {{- range $meta.authors -}}
             {{- $cur := and $authAct (eq (urlize $fv) (urlize .key)) -}}
-          <a href="{{ printf "blog/author/%s/" (urlize .key) | relURL }}"{{ if $cur }} aria-current="page"{{ end }}>{{ .name }}</a>
+          <a href="{{ printf "%sauthor/%s/" $baseHref (urlize .key) }}"{{ if $cur }} aria-current="page"{{ end }}>{{ .name }}</a>
           {{- end -}}
         </div>
       </details>
@@ -129,7 +134,7 @@
           <a href="{{ $baseHref }}"{{ if not $fmtAct }} aria-current="page"{{ end }}>All formats</a>
           {{- range $meta.formats -}}
             {{- $cur := and $fmtAct (eq (urlize $fv) .key) -}}
-          <a href="{{ printf "datasets/format/%s/" .key | relURL }}"{{ if $cur }} aria-current="page"{{ end }}>{{ .name }}</a>
+          <a href="{{ printf "%sformat/%s/" $baseHref .key }}"{{ if $cur }} aria-current="page"{{ end }}>{{ .name }}</a>
           {{- end -}}
         </div>
       </details>

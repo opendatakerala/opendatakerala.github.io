@@ -966,7 +966,7 @@ a.logo:hover { opacity: 0.85; }
 }
 
 /* --------------------------------------------------------------------------
-   Listing Pages (Blogs, Events, Projects)
+   Listing Pages (Blogs, Events, Projects, Datasets)
    -------------------------------------------------------------------------- */
 .listing-hero {
   position: relative;
@@ -1335,8 +1335,19 @@ a.logo:hover { opacity: 0.85; }
 .datasets-hero > p { width: min(33.75rem, 100%); }
 .datasets-hero .listing-search { width: min(28.75rem, 100%); }
 
-.datasets-section { display: flex; flex-direction: column; gap: 2.5rem; }
-.dataset-list { display: flex; flex-direction: column; gap: 1.25rem; }
+.datasets-section {
+  width: min(53.75rem, calc(100% - 2.5rem));
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+.dataset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 53.75rem;
+}
 
 .dataset-card,
 .download-card {

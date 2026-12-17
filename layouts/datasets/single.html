@@ -120,6 +120,7 @@
       </div>
     </article>
 
+    {{- if or (gt (len $downloads) 0) $hasAbout $hasMeta $usage $citation }}
     <aside class="dataset-toc" aria-label="On this page">
       <h2 class="dataset-toc__heading">CONTENTS</h2>
       <nav class="dataset-toc__nav">
@@ -130,6 +131,7 @@
         {{- if $citation }}<a href="#citation">Citation</a>{{ end -}}
       </nav>
     </aside>
+    {{- end }}
   </div>
 </main>
 {{ end }}
