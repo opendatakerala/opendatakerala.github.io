@@ -133,3 +133,29 @@
   </div>
 </main>
 {{ end }}
+
+{{ define "scripts" }}
+  <script>
+    (() => {
+      const links = [...document.querySelectorAll(".dataset-toc__nav a")];
+      const secs = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      if (!links.length || !secs.length) return;
+      let raf = 0;
+      const update = () => {
+        raf = 0;
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+        let active = atBottom ? secs[secs.length - 1] : secs[0];
+        if (!atBottom) {
+          const cutoff = window.innerHeight * 0.35;
+          for (const s of secs) if (s.getBoundingClientRect().top <= cutoff) active = s;
+        }
+        const href = `#${active.id}`;
+        links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === href));
+      };
+      const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule, { passive: true });
+      update();
+    })();
+  </script>
+{{ end }}

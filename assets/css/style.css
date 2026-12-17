@@ -1524,12 +1524,13 @@ a.logo:hover { opacity: 0.85; }
 .dataset-detail a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .dataset-toc__nav a:hover,
-.dataset-detail:not(:has(.detail-section:target)) .dataset-toc__nav a:first-child,
-.dataset-detail:has(#download:target) .dataset-toc__nav a[href="#download"],
-.dataset-detail:has(#about:target) .dataset-toc__nav a[href="#about"],
-.dataset-detail:has(#metadata:target) .dataset-toc__nav a[href="#metadata"],
-.dataset-detail:has(#usage:target) .dataset-toc__nav a[href="#usage"],
-.dataset-detail:has(#citation:target) .dataset-toc__nav a[href="#citation"] { color: var(--teal); }
+.dataset-toc__nav a.is-active,
+.dataset-detail:not(:has(.dataset-toc__nav .is-active)):not(:has(.detail-section:target)) .dataset-toc__nav a:first-child,
+.dataset-detail:not(:has(.dataset-toc__nav .is-active)):has(#download:target) .dataset-toc__nav a[href="#download"],
+.dataset-detail:not(:has(.dataset-toc__nav .is-active)):has(#about:target) .dataset-toc__nav a[href="#about"],
+.dataset-detail:not(:has(.dataset-toc__nav .is-active)):has(#metadata:target) .dataset-toc__nav a[href="#metadata"],
+.dataset-detail:not(:has(.dataset-toc__nav .is-active)):has(#usage:target) .dataset-toc__nav a[href="#usage"],
+.dataset-detail:not(:has(.dataset-toc__nav .is-active)):has(#citation:target) .dataset-toc__nav a[href="#citation"] { color: var(--teal); }
 
 /* --------------------------------------------------------------------------
    Article Detail Page
