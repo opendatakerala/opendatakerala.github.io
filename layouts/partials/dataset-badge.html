@@ -1,0 +1,14 @@
+{{- $key := lower (urlize .) -}}
+{{- $icons := dict
+  "election" "ph ph-bank"
+  "health" "ph ph-heartbeat"
+  "boundaries" "ph ph-polygon"
+  "maps" "ph ph-map-trifold"
+-}}
+{{- $known := slice "election" "health" "boundaries" "maps" -}}
+{{- $mod := cond (in $known $key) $key "default" -}}
+{{- $icon := index $icons $key | default "ph ph-database" -}}
+<span class="dataset-badge dataset-badge--{{ $mod }}">
+  <i class="{{ $icon }}" aria-hidden="true"></i>
+  {{ upper . }}
+</span>

@@ -10,9 +10,7 @@
   <nav class="nav" id="main-nav" aria-label="Main navigation">
     <a href="{{ "projects/" | relURL }}"{{ if eq .Section "projects" }} aria-current="page"{{ end }}>Projects</a>
     <a href="{{ "events/" | relURL }}"{{ if eq .Section "events" }} aria-current="page"{{ end }}>Events</a>
-    <details class="soon">
-      <summary>Datasets <span class="soon__badge">Coming soon</span></summary>
-    </details>
+    <a href="{{ "datasets/" | relURL }}"{{ if eq .Section "datasets" }} aria-current="page"{{ end }}>Datasets</a>
     <a href="{{ $home }}#stories">News</a>
     <a href="{{ "blog/" | relURL }}"{{ if or (eq .Section "blog") (eq .Section "posts") }} aria-current="page"{{ end }}>Blogs</a>
     <a class="pill pill--primary" href="https://t.me/opendatakerala" target="_blank" rel="noopener">

@@ -10,8 +10,9 @@ This site is built with [Hugo](https://gohugo.io/) (`v0.126+` for Content Adapte
 - **Blog posts (`content/posts/*.md`)**: Individual Markdown articles rendered at `/posts/<slug>/` (configured via `[permalinks.page]` in `hugo.toml`) and listed on `/blog/`. `content/posts/_index.md` disables rendering `/posts/` directly; `/posts/` aliases to `/blog/`.
 - **Events (`content/events/*.md`)**: Individual Markdown files with YAML front matter. `content/events/_index.md` uses Hugo `cascade` (`build: { render: never, list: always }`) so events render as cards on `/events/` (anchored at `#<id>`) without creating standalone event pages.
 - **Projects (`content/projects/*.md`)**: Individual Markdown files with YAML front matter and the same `cascade` (`render: never, list: always`), rendering as cards on `/projects/` (anchored at `#<id>`).
+- **Datasets (`content/datasets/*.md`)**: Individual Markdown files with YAML front matter rendered on `/datasets/` as catalog cards and as standalone dataset detail pages at `/datasets/<slug>/` (with download cards, prose overview, metadata table, click-to-copy usage & citation blocks, and a sticky `CONTENTS` sidebar).
 - **Site data (`data/*.yaml`)**: Author profiles (`data/authors.yaml`) and homepage "In the News" press stories (`data/news.yaml`).
-- **Archetypes (`archetypes/`)**: `posts.md`, `events.md`, and `projects.md` let you scaffold any content type with `hugo new <section>/<slug>.md`.
+- **Archetypes (`archetypes/`)**: `posts.md`, `events.md`, `projects.md`, and `datasets.md` let you scaffold any content type with `hugo new <section>/<slug>.md`.
 
 ### 2. Content Adapters (`_content.gotmpl`)
 Built-in Hugo taxonomies are disabled (`disableKinds = ["taxonomy", "term"]`). Instead, Content Adapters scan the front matter of each section's published `.md` files (skipping `draft: true` unless `-D` is passed) to pre-render static filter pages:
@@ -35,9 +36,9 @@ Built-in Hugo taxonomies are disabled (`disableKinds = ["taxonomy", "term"]`). I
   - **Events**: Pins the newest `featured: true` event to **FEATURED EVENT** at the top of `/events/` (while still appearing on `/events/upcoming/` if upcoming) and to the homepage when it is the newest featured item.
   - **Projects**: Pins the lowest-`weight` `featured: true` project to **LATEST PROJECT** on `/projects/`, and to the homepage when `updated:` is also set and it is the newest featured item.
 - **Upcoming vs. Previous Events (`layouts/partials/events-split.html`)**: Compares `end_date` (or `date` for single-day events) against the build date. Future/ongoing events appear under **Upcoming Events** (ascending) and `/events/upcoming/`; once their date passes, the next Hugo build moves them into **Previous Events** (descending, paginated by 8).
-- **Project Ordering**: Sorted by `weight` ascending (`100`, `200`, … on existing projects; new projects default to `weight: 50`).
+- **Project & Dataset Ordering**: Sorted by `weight` ascending (`100`, `200`, … on existing items; new items default to `weight: 50`).
 - **Assets**: Put images in `static/assets/` and reference them as `"assets/<filename>"` in front matter (or `"/assets/<filename>"` in Markdown). `assets/css/style.css` and `assets/js/*.js` are minified and fingerprinted via Hugo Pipes.
-- **RSS Feeds**: Generated at `/blog/index.xml`, `/events/index.xml`, and `/projects/index.xml` via `layouts/_default/section.rss.xml`.
+- **RSS Feeds**: Generated at `/blog/index.xml`, `/events/index.xml`, `/projects/index.xml`, and `/datasets/index.xml` via `layouts/_default/section.rss.xml`.
 
 ---
 
@@ -45,10 +46,11 @@ Built-in Hugo taxonomies are disabled (`disableKinds = ["taxonomy", "term"]`). I
 
 ```text
 ├── hugo.toml                  # Hugo configuration, permalinks, frontmatter dates, and outputs
-├── archetypes/                # Scaffolding templates (`posts.md`, `events.md`, `projects.md`)
+├── archetypes/                # Scaffolding templates (`posts.md`, `events.md`, `projects.md`, `datasets.md`)
 ├── content/
 │   ├── _index.md              # Homepage metadata & `featured` selector for `.latest-grid`
 │   ├── blog/                  # `/blog/` section + `_content.gotmpl` filter generator
+│   ├── datasets/              # `/datasets/` catalog + individual dataset detail pages
 │   ├── events/                # `/events/` section, `_content.gotmpl`, and `*.md` events
 │   ├── projects/              # `/projects/` section, `_content.gotmpl`, and `*.md` projects
 │   └── posts/                 # Individual blog post Markdown files (`/posts/<slug>/`)
@@ -170,7 +172,56 @@ Built-in Hugo taxonomies are disabled (`disableKinds = ["taxonomy", "term"]`). I
    ```
    - To link a local poster/PDF in `actions`, set `url: "assets/event-poster.png"` and `external: true`.
 
-### 4. Add Press Mentions & Set the Landing Page Featured Card
+### 4. Add a Dataset
+1. Scaffold the dataset:
+   ```bash
+   hugo new datasets/my-dataset-slug.md
+   ```
+2. Edit `content/datasets/my-dataset-slug.md`:
+   ```yaml
+   ---
+   title: "My Dataset Title"
+   weight: 50                  # Controls card order on /datasets/ (lower = earlier)
+   updated: "2026-12-06"       # Used for sorting/RSS and auto-formatting if updatedLabel is omitted
+   updatedLabel: "Updated Dec 2026"
+   description: "Short summary shown on the /datasets/ card and detail page header."
+   categories:                 # Built-in styles: Election, Health, Boundaries, Maps (others fall back to teal)
+     - "Maps"
+   formats:
+     - "CSV"
+     - "GeoJSON"
+   downloads:
+     - title: "Primary file or archive"
+       description: "Short description of this file or repository"
+       format: "CSV"           # Optional format badge
+       label: "View"           # Action link label (e.g., View, GitHub, Zenodo)
+       url: "https://github.com/opendatakerala/..."
+   metadata:
+     publisher: "OpenDataKerala Community"
+     contributors: "OpenDataKerala volunteers"
+     source: "Primary data source(s)"
+     license: "ODbL"
+     licenseUrl: "https://opendatacommons.org/licenses/odbl/"
+     formats: "CSV, GeoJSON"
+     lastUpdated: "Dec 2026"
+     coverage: "Kerala"
+     version: "1.0.0"          # Optional
+     identifier: "doi:10.5281/zenodo.xxxxxxx"      # Optional
+     identifierUrl: "https://doi.org/10.5281/..."  # Optional
+     repository: "GitHub"
+     repositoryUrl: "https://github.com/opendatakerala/..."
+   usage: |
+     import geopandas as gpd
+     gdf = gpd.read_file("https://...")
+   citation: |
+     OpenDataKerala Community. “My Dataset Title.” https://github.com/opendatakerala/... Licensed under ODbL.
+   ---
+
+   Write a detailed overview of the dataset here; this Markdown body renders under **ABOUT THE DATASET**.
+   ```
+   - Sections (`DOWNLOAD`, `ABOUT THE DATASET`, `METADATA`, `USAGE`, `CITATION`) and their `CONTENTS` sidebar links are rendered automatically when the corresponding front matter or body content is present.
+
+### 5. Add Press Mentions & Set the Landing Page Featured Card
 - **In the News (`data/news.yaml`)**: Add an entry with `outlet`, `date`, `title`, `image`, `imageAlt`, `url` (and optional `icon`).
 - **Landing Page Featured Slot (`content/_index.md`)**: Edit `featured:` in `content/_index.md` to pin any event, project, or blog post on the homepage (with an optional `featured_label:` eyebrow override):
   ```yaml
@@ -184,12 +235,12 @@ Built-in Hugo taxonomies are disabled (`disableKinds = ["taxonomy", "term"]`). I
 
 ## Publishing Workflow
 
-1. **Scaffold & Edit**: Run `hugo new posts/<slug>.md`, `hugo new events/<id>.md`, or `hugo new projects/<id>.md`, place images in `static/assets/`, and fill in front matter/content.
+1. **Scaffold & Edit**: Run `hugo new posts/<slug>.md`, `hugo new events/<id>.md`, `hugo new projects/<id>.md`, or `hugo new datasets/<slug>.md`, place images in `static/assets/`, and fill in front matter/content.
 2. **Preview Locally** (includes `draft: true` and future-dated items):
    ```bash
    hugo server -D
    ```
-   Check the homepage grid, `/blog/`, `/events/`, `/projects/`, filter chips/dropdowns, and search.
+   Check the homepage grid, `/blog/`, `/events/`, `/projects/`, `/datasets/`, dataset detail pages, filter chips/dropdowns, and search.
 3. **Verify Production Build**:
    ```bash
    hugo --cleanDestinationDir --minify

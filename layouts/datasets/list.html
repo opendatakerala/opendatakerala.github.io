@@ -1,0 +1,40 @@
+{{ define "main" }}
+{{- $all := sort (where site.RegularPages "Section" "datasets") "Weight" "asc" -}}
+{{- $secPage := site.GetPage "/datasets" -}}
+
+<main class="listing-main datasets-main">
+  <section class="listing-hero datasets-hero">
+    <span class="eyebrow eyebrow--muted">{{ $secPage.Params.eyebrow | default "DATASETS" }}</span>
+    <div class="listing-title">
+      <h1>{{ $secPage.Params.heading | default $secPage.Title }}</h1>
+    </div>
+    <p>{{ $secPage.Params.lead | default $secPage.Description }}</p>
+    <div class="listing-controls" data-listing="datasets">
+      <div class="listing-search" role="search">
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" class="listing-search__input" placeholder="Search for datasets..." aria-label="Search for datasets" autocomplete="off" />
+        <button type="button" class="listing-search__clear" aria-label="Clear search" hidden>
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section datasets-section" aria-labelledby="all-datasets-heading">
+    <h2 class="eyebrow eyebrow--muted" id="all-datasets-heading">ALL DATASETS</h2>
+
+    <div class="dataset-list">
+      {{- range $all -}}
+        {{ partial "dataset-card.html" . }}
+      {{- end -}}
+    </div>
+  </section>
+
+  <p class="section datasets-more">{{ $secPage.Params.footerNote | default "More datasets coming soon" }}</p>
+</main>
+{{ end }}
+
+{{ define "scripts" }}
+  {{- $all := sort (where site.RegularPages "Section" "datasets") "Weight" "asc" -}}
+  {{ partial "search-scripts.html" (dict "section" "datasets" "items" $all) }}
+{{ end }}

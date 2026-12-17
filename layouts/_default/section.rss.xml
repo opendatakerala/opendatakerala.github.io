@@ -1,8 +1,9 @@
 {{- $isEvents := eq .Section "events" -}}
 {{- $isProjects := eq .Section "projects" -}}
-{{- $target := cond $isEvents "events" (cond $isProjects "projects" "posts") -}}
+{{- $isDatasets := eq .Section "datasets" -}}
+{{- $target := cond $isEvents "events" (cond $isProjects "projects" (cond $isDatasets "datasets" "posts")) -}}
 {{- $rawPages := where site.RegularPages "Section" $target -}}
-{{- $pages := cond $isProjects (sort $rawPages "Weight" "asc") (sort $rawPages "Date" "desc") -}}
+{{- $pages := cond (or $isProjects $isDatasets) (sort $rawPages "Weight" "asc") (sort $rawPages "Date" "desc") -}}
 {{- $limit := .Site.Config.Services.RSS.Limit -}}
 {{- if ge $limit 1 -}}
   {{- $pages = $pages | first $limit -}}

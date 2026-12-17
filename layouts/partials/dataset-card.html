@@ -1,0 +1,34 @@
+{{- $id := .Params.id | default .File.ContentBaseName -}}
+{{- $updatedText := .Params.updatedLabel -}}
+{{- if and (not $updatedText) (not .Date.IsZero) -}}
+  {{- $updatedText = printf "Updated %s" (.Date.Format "Jan 2006") -}}
+{{- end -}}
+<article class="dataset-card" id="{{ $id }}">
+  <div class="dataset-card__body">
+    {{- with .Params.categories }}
+    <div class="dataset-badges" aria-label="Dataset categories">
+      {{- range . }}
+        {{ partial "dataset-badge.html" . }}
+      {{- end }}
+    </div>
+    {{- end }}
+    <h3 class="dataset-card__title">
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </h3>
+    {{- with (.Params.description | default .Description) }}
+    <p class="dataset-card__desc">{{ . }}</p>
+    {{- end }}
+  </div>
+  <div class="dataset-card__meta">
+    {{- with .Params.formats }}
+    <div class="dataset-formats" aria-label="Available formats">
+      {{- range . }}
+      <span class="dataset-format">{{ . }}</span>
+      {{- end }}
+    </div>
+    {{- end }}
+    {{- with $updatedText }}
+    <span class="dataset-updated">{{ . }}</span>
+    {{- end }}
+  </div>
+</article>

@@ -20,6 +20,7 @@
       "events",
     ],
     projects: [".projects-grid", "[aria-labelledby='latest-project-heading'], #archive-projects-heading", "projects"],
+    datasets: [".dataset-list", ".datasets-more", "datasets"],
     blogs: [".section--blog .post-list", ".section--blog .featured", "blog posts"],
   };
 
@@ -30,7 +31,7 @@
   const input = controls.querySelector(".listing-search__input");
   const clearBtn = controls.querySelector(".listing-search__clear");
   const filterToggle = controls.querySelector(".filter-toggle");
-  const hideEls = [...document.querySelectorAll(`${cfg[1]}, .pagination`)];
+  const hideEls = cfg[1] ? [...document.querySelectorAll(`${cfg[1]}, .pagination`)] : [];
   const initialNodes = Array.from(listEl.children);
   const poolNodes = Array.from(pool.content.children);
 

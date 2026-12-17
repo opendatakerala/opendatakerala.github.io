@@ -5,7 +5,7 @@
   <title>
     {{- if .IsHome -}}
       {{ .Title }}
-    {{- else if eq .Section "posts" -}}
+    {{- else if and .IsPage (or (eq .Section "posts") (eq .Section "datasets")) -}}
       {{ .Title }} — {{ .Site.Title }}
     {{- else -}}
       {{ .Site.Title }} — {{ .Title }}

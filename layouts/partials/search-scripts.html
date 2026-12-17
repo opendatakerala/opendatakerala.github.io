@@ -17,6 +17,12 @@
     {{- range (.Params.tags | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
     {{- $queries = $queries | append (delimit $parts " ") -}}
     {{ partial "project-card.html" (dict "page" . "featured" false "activeTag" $activeTag) }}
+  {{- else if eq $sec "datasets" -}}
+    {{- $parts := slice .Title (.Params.description | default .Description) .Params.updatedLabel -}}
+    {{- range (.Params.categories | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
+    {{- range (.Params.formats | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
+    {{- $queries = $queries | append (delimit $parts " ") -}}
+    {{ partial "dataset-card.html" . }}
   {{- else if eq $sec "blogs" -}}
     {{- $author := partial "author.html" . -}}
     {{- $parts := slice .Title .Description $author.name (.Date.Format "January 2, 2006") (.Date.Format "2006") -}}
