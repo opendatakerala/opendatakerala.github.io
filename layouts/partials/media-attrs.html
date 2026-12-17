@@ -4,7 +4,7 @@
 {{- $square := .square | default false -}}
 
 {{- if and $square (not $isPoster) -}}
-  {{- return (dict "class" "media media--square" "style" "" "compactTablet" false) -}}
+  {{- return (dict "class" "media media--square" "style" "" "compactTablet" false "ratio" 1.0) -}}
 {{- end -}}
 
 {{- $mediaClasses := slice "media" -}}
@@ -42,7 +42,7 @@
     {{- else if le $ratio 2.05 -}}
       {{- $mediaStyle = printf "--media-ratio: %d / %d;" $imgW $imgH -}}
       {{- $effectiveRatio = $ratio -}}
-    {{- else if gt $ratio 2.2 -}}
+    {{- else -}}
       {{- $mediaClasses = $mediaClasses | append "media--contain" -}}
     {{- end -}}
     {{- if lt $ratio 0.90 -}}

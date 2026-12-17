@@ -29,7 +29,7 @@
     const t = document.getElementById("nav-toggle");
     if (!t) return;
     document.getElementById("main-nav")?.addEventListener("click", (e) => {
-      if (e.target.closest("a[href]")) setTimeout(() => { t.checked = false; }, 0);
+      if (e.target.closest("a[href]")) t.checked = false;
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && t.checked) t.checked = false;

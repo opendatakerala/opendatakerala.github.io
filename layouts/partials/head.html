@@ -1,4 +1,6 @@
 {{- $secPage := site.GetPage (printf "/%s" .Section) -}}
+{{- $secDesc := "" -}}
+{{- with $secPage -}}{{- $secDesc = .Description -}}{{- end -}}
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,7 +13,7 @@
       {{ .Site.Title }} — {{ .Title }}
     {{- end -}}
   </title>
-  <meta name="description" content="{{ .Description | default $secPage.Description | default .Site.Params.description }}" />
+  <meta name="description" content="{{ .Description | default $secDesc | default .Site.Params.description }}" />
   <link rel="icon" type="image/png" href="{{ "favicon.png" | relURL }}" />
 
   {{- with .OutputFormats.Get "RSS" }}

@@ -1,7 +1,7 @@
 {{- $sec := .section -}}
 {{- $activeTag := .activeTag | default "" -}}
 {{- $queries := slice -}}
-{{- $split := cond (eq $sec "events") (partialCached "events-split.html" .) false -}}
+{{- $split := cond (eq $sec "events") (partialCached "events-split.html" . "events") false -}}
 
 <template id="search-pool">
 {{- range .items -}}
@@ -18,7 +18,8 @@
     {{- $queries = $queries | append (delimit $parts " ") -}}
     {{ partial "project-card.html" (dict "page" . "featured" false "activeTag" $activeTag) }}
   {{- else if eq $sec "datasets" -}}
-    {{- $parts := slice .Title (.Params.description | default .Description) .Params.updatedLabel -}}
+    {{- $updated := .Params.updatedLabel | default (cond (not .Date.IsZero) (printf "Updated %s" (.Date.Format "Jan 2006")) "") -}}
+    {{- $parts := slice .Title (.Params.description | default .Description) $updated -}}
     {{- range (.Params.categories | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
     {{- range (.Params.formats | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
     {{- $queries = $queries | append (delimit $parts " ") -}}

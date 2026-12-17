@@ -20,22 +20,29 @@
     {{- $announcements = $announcements | append . -}}
   {{- end -}}
 {{- end -}}
-{{- $announcements = first 10 $announcements -}}
+{{- $announcements = first 6 $announcements -}}
 
-{{- /* Estimate featured card height on desktop so announcements fill without client-side JS. */ -}}
-{{- $featH := 640.0 -}}
 {{- $eyebrow := "" -}}
 {{- $ctaURL := "" -}}
 {{- $media := dict -}}
 {{- $metaItems := slice -}}
 {{- $desc := "" -}}
+{{- $desktopCount := 4 -}}
 
 {{- with $featuredPage -}}
   {{- $isEvent := eq .Section "events" -}}
   {{- $isProject := eq .Section "projects" -}}
   {{- $eyebrow = $home.Params.featured_label | default (cond $isEvent "FEATURED EVENT" (cond $isProject "FEATURED PROJECT" "FEATURED BLOG")) -}}
   {{- $ctaURL = cond (or $isEvent $isProject) (partial "item-url.html" .) .RelPermalink -}}
-  {{- $media = partial "media-attrs.html" (dict "image" (.Params.image | default "") "poster" (.Params.poster | default false) "top" (eq .Section "posts")) -}}
+  {{- $img := .Params.image | default "" -}}
+  {{- $media = partial "media-attrs.html" (dict "image" $img "poster" (.Params.poster | default false) "top" (eq .Section "posts")) -}}
+  {{- $desc = .Description | default .Params.description | default "" -}}
+
+  {{- if eq $img "" -}}
+    {{- $desktopCount = 3 -}}
+  {{- else if lt $media.ratio 1.0 -}}
+    {{- $desktopCount = 5 -}}
+  {{- end -}}
 
   {{- if $isEvent -}}
     {{- $dates := partial "event-dates.html" . -}}
@@ -55,67 +62,7 @@
       (dict "icon" "ph ph-calendar-blank" "text" (.Date.Format "2 Jan 2006"))
       (dict "icon" "ph ph-user" "text" $author.name) -}}
   {{- end -}}
-
-  {{- $desc = .Description | default .Params.description | default "" -}}
-  {{- $hasImg := ne (.Params.image | default "") "" -}}
-  {{- $mediaH := cond $hasImg (div 490.0 $media.ratio) 0.0 -}}
-  {{- $titleLines := math.Max 1.0 (math.Ceil (div (float (strings.RuneCount .Title)) 34.0)) -}}
-  {{- $descLen := float (strings.RuneCount $desc) -}}
-  {{- $descLines := cond (gt $descLen 0.0) (math.Ceil (div $descLen 54.0)) 0.0 -}}
-  {{- $metaChars := 0 -}}
-  {{- range $metaItems -}}{{- $metaChars = add $metaChars (strings.RuneCount .text) -}}{{- end -}}
-  {{- $featH = add (cond $hasImg 317.0 267.0) $mediaH (mul $titleLines 34.0) (mul $descLines 29.0) (cond (gt $metaChars 46) 46.0 0.0) (cond (eq $descLen 0.0) -30.0 0.0) -}}
 {{- end -}}
-
-{{- $annRows := slice -}}
-{{- $heights := slice -}}
-{{- $cumH := 111.0 -}}
-{{- range $idx, $item := $announcements -}}
-  {{- $kind := cond (eq $item.Section "events") "EVENT" (cond (eq $item.Section "projects") "PROJECT" "BLOG") -}}
-  {{- $metaText := printf "Posted on %s" ($item.Date.Format "2 Jan 2006") -}}
-  {{- $href := $item.RelPermalink -}}
-  {{- if eq $item.Section "events" -}}
-    {{- $dates := partial "event-dates.html" $item -}}
-    {{- $metaText = printf "%s · %s" $dates.shortDate ($item.Params.short_location | default $item.Params.location) -}}
-    {{- $href = partial "item-url.html" $item -}}
-  {{- else if eq $item.Section "projects" -}}
-    {{- $metaText = printf "Updated %s" ($item.Date.Format "2 Jan 2006") -}}
-    {{- $href = partial "item-url.html" $item -}}
-  {{- end -}}
-
-  {{- $tLines := math.Max 1.0 (math.Ceil (div (float (strings.RuneCount $item.Title)) 36.0)) -}}
-  {{- $mLines := math.Max 1.0 (math.Ceil (div (float (strings.RuneCount $metaText)) 42.0)) -}}
-  {{- $itemH := math.Max 100.0 (add 32.0 (mul $tLines 24.0) (mul $mLines 26.0)) -}}
-  {{- $cumH = add $cumH $itemH (cond (gt $idx 0) 50.0 0.0) -}}
-  {{- $heights = $heights | append $cumH -}}
-  {{- $annRows = $annRows | append (dict "page" $item "kind" $kind "metaText" $metaText "href" $href) -}}
-{{- end -}}
-
-{{- $totalAnn := len $annRows -}}
-{{- $desktopCount := 0 -}}
-{{- $annStyle := "" -}}
-{{- if gt $totalAnn 0 -}}
-  {{- $desktopCount = int (math.Min (float $totalAnn) (float (cond (lt $featH 520.0) 2 3))) -}}
-  {{- range $i, $h := $heights -}}
-    {{- if and (ge (add $i 1) $desktopCount) (le $h $featH) -}}{{- $desktopCount = add $i 1 -}}{{- end -}}
-  {{- end -}}
-  {{- if and (lt $desktopCount $totalAnn) (le (index $heights (sub $desktopCount 1)) $featH) -}}
-    {{- $deficit := sub $featH (index $heights (sub $desktopCount 1)) -}}
-    {{- $overshoot := sub (index $heights $desktopCount) $featH -}}
-    {{- $gaps := float (cond (gt $desktopCount 1) (sub $desktopCount 1) 1) -}}
-    {{- if or (le $overshoot 32.0) (and (gt (div $deficit (mul 2.0 $gaps)) 16.0) (le $overshoot 56.0)) -}}
-      {{- $desktopCount = add $desktopCount 1 -}}
-    {{- end -}}
-  {{- end -}}
-  {{- if gt $desktopCount 1 -}}
-    {{- $deficit := sub $featH (index $heights (sub $desktopCount 1)) -}}
-    {{- if gt $deficit 1.0 -}}
-      {{- $extra := math.Min (div $deficit (mul 2.0 (float (sub $desktopCount 1)))) 22.0 -}}
-      {{- $annStyle = printf "--ann-space: %.2fpx;" (add 25.0 $extra) -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- $renderLimit := int (math.Max (float $desktopCount) 6.0) -}}
 
 <div class="latest-grid">
   {{- with $featuredPage }}
@@ -143,21 +90,31 @@
   </article>
   {{- end }}
 
-  <section class="announcements" aria-label="Announcements"{{ with $annStyle }} style="{{ . | safeCSS }}"{{ end }}>
+  <section class="announcements" aria-label="Announcements">
     <span class="eyebrow">ANNOUNCEMENTS</span>
     <div class="announcements-list">
-      {{- range $i, $row := first $renderLimit $annRows -}}
-        {{- $item := $row.page -}}
-      <a class="update{{ if ge $i $desktopCount }} update--mobile-only{{ end }}" href="{{ $row.href }}">
+      {{- range $i, $item := $announcements -}}
+        {{- $kind := cond (eq $item.Section "events") "EVENT" (cond (eq $item.Section "projects") "PROJECT" "BLOG") -}}
+        {{- $metaText := printf "Posted on %s" ($item.Date.Format "2 Jan 2006") -}}
+        {{- $href := $item.RelPermalink -}}
+        {{- if eq $item.Section "events" -}}
+          {{- $dates := partial "event-dates.html" $item -}}
+          {{- $metaText = printf "%s · %s" $dates.shortDate ($item.Params.short_location | default $item.Params.location) -}}
+          {{- $href = partial "item-url.html" $item -}}
+        {{- else if eq $item.Section "projects" -}}
+          {{- $metaText = printf "Updated %s" ($item.Date.Format "2 Jan 2006") -}}
+          {{- $href = partial "item-url.html" $item -}}
+        {{- end -}}
+      <a class="update{{ if ge $i $desktopCount }} update--mobile-only{{ end }}" href="{{ $href }}">
         {{- with $item.Params.image }}
         <div class="media media--square{{ if eq $item.Section "posts" }} media--top{{ end }}">
           {{ partial "picture.html" (dict "src" . "alt" ($item.Params.imageAlt | default $item.Title) "sizes" "100px" "lazy" true) }}
         </div>
         {{- end }}
         <span class="update-body">
-          <small>{{ $row.kind }}</small>
+          <small>{{ $kind }}</small>
           <strong>{{ $item.Title }}</strong>
-          <em>{{ $row.metaText }}</em>
+          <em>{{ $metaText }}</em>
         </span>
       </a>
       {{- end -}}

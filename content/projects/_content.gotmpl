@@ -1,36 +1,23 @@
-{{ $tags := slice }}
+{{- $tags := dict -}}
 
-{{ range os.ReadDir "content/projects" }}
-  {{ if and (not .IsDir) (ne .Name "_index.md") (strings.HasSuffix .Name ".md") }}
-    {{ $raw := os.ReadFile (printf "content/projects/%s" .Name) }}
-    {{ $parts := split $raw "---" }}
-    {{ if ge (len $parts) 3 }}
-      {{ $fm := index $parts 1 | transform.Unmarshal }}
-      {{ if and $fm (or (not $fm.draft) site.BuildDrafts) }}
-        {{ range $fm.tags }}
-          {{ if not (in $tags .) }}{{ $tags = $tags | append . }}{{ end }}
-        {{ end }}
-      {{ end }}
-    {{ end }}
-  {{ end }}
-{{ end }}
+{{- range partial "scan-frontmatter.html" "content/projects" -}}
+  {{- range .tags -}}
+    {{- $tags = merge $tags (dict (strings.TrimPrefix "#" . | urlize) .) -}}
+  {{- end -}}
+{{- end -}}
 
-{{ $.AddPage (dict
-  "kind" "section"
-  "path" "all"
-  "title" "All Projects"
-  "outputs" (slice "HTML")
-  "params" (dict "filterKind" "all" "filterValue" "All")
-  "build" (dict "render" "always" "list" "never")
-) }}
+{{- $pages := slice (dict "path" "all" "title" "All Projects" "fk" "all" "fv" "All") -}}
+{{- range $slug, $val := $tags -}}
+  {{- $pages = $pages | append (dict "path" (printf "tag/%s" $slug) "title" (printf "Projects — %s" $val) "fk" "tag" "fv" $val) -}}
+{{- end -}}
 
-{{ range $tags }}
-  {{ $.AddPage (dict
+{{- range $pages -}}
+  {{- $.AddPage (dict
     "kind" "section"
-    "path" (printf "tag/%s" (strings.TrimPrefix "#" . | urlize))
-    "title" (printf "Projects — %s" .)
+    "path" .path
+    "title" .title
     "outputs" (slice "HTML")
-    "params" (dict "filterKind" "tag" "filterValue" .)
+    "params" (dict "filterKind" .fk "filterValue" .fv)
     "build" (dict "render" "always" "list" "never")
-  ) }}
-{{ end }}
+  ) -}}
+{{- end -}}

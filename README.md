@@ -10,7 +10,7 @@ This site is built with [Hugo](https://gohugo.io/) (`v0.126+` for Content Adapte
 - **Blog posts (`content/posts/*.md`)**: Individual Markdown articles rendered at `/posts/<slug>/` (configured via `[permalinks.page]` in `hugo.toml`) and listed on `/blog/`. `content/posts/_index.md` disables rendering `/posts/` directly; `/posts/` aliases to `/blog/`.
 - **Events (`content/events/*.md`)**: Individual Markdown files with YAML front matter. `content/events/_index.md` uses Hugo `cascade` (`build: { render: never, list: always }`) so events render as cards on `/events/` (anchored at `#<id>`) without creating standalone event pages.
 - **Projects (`content/projects/*.md`)**: Individual Markdown files with YAML front matter and the same `cascade` (`render: never, list: always`), rendering as cards on `/projects/` (anchored at `#<id>`).
-- **Datasets (`content/datasets/*.md`)**: Individual Markdown files with YAML front matter rendered on `/datasets/` as catalog cards and as standalone dataset detail pages at `/datasets/<slug>/` (with download cards, prose overview, metadata table, click-to-copy usage & citation blocks, and a sticky `CONTENTS` sidebar).
+- **Datasets (`content/datasets/*.md`)**: Individual Markdown files with YAML front matter rendered on `/datasets/` as catalog cards and as standalone dataset detail pages at `/datasets/<slug>/` (with download cards, prose overview, metadata table, usage & citation blocks, and a sticky `CONTENTS` sidebar with pure CSS `:target` highlighting).
 - **Site data (`data/*.yaml`)**: Author profiles (`data/authors.yaml`) and homepage "In the News" press stories (`data/news.yaml`).
 - **Archetypes (`archetypes/`)**: `posts.md`, `events.md`, `projects.md`, and `datasets.md` let you scaffold any content type with `hugo new <section>/<slug>.md`.
 
@@ -28,7 +28,7 @@ Built-in Hugo taxonomies are disabled (`disableKinds = ["taxonomy", "term"]`). I
 - **Featured Card (Left)**:
   1. If `content/_index.md` sets a manual override (`featured: "events/<id>"`, `"projects/<id>"`, or `"posts/<slug>"`), that item is shown (with optional `featured_label:`).
   2. When `featured: ""` in `content/_index.md`, it automatically picks the **newest dated item with `featured: true`** in its front matter (across posts, events, and projects with `updated:`), or falls back to the newest dated item overall.
-- **Announcements Feed (Right)**: Merges all **Blog posts**, all **Events**, and any **Projects with an `updated:` date** (enabled by `[frontmatter] date = ["date", "updated", ":default"]` in `hugo.toml`), sorts newest-first (`buildFuture = true` allows upcoming events), excludes the featured item and anything with `announce: false`, and estimates desktop item count and spacing (`--ann-space`) at Hugo build time from the featured card's media dimensions and text length (showing 6 items on mobile via CSS).
+- **Announcements Feed (Right)**: Merges all **Blog posts**, all **Events**, and any **Projects with an `updated:` date** (enabled by `[frontmatter] date = ["date", "updated", ":default"]` in `hugo.toml`), sorts newest-first (`buildFuture = true` allows upcoming events), excludes the featured item and anything with `announce: false`, and shows 3–5 items on desktop based on the featured card's media shape (and up to 6 items on mobile).
 
 ### 5. Section Featuring, Event Splitting, Project Ordering, Assets & RSS
 - **Featuring via Front Matter (`featured: true`)**:

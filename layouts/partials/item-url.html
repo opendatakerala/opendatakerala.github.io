@@ -5,7 +5,7 @@
 
 {{- if eq $p.Section "events" -}}
   {{- $base = "events/" | relURL -}}
-  {{- $split := partialCached "events-split.html" . -}}
+  {{- $split := partialCached "events-split.html" . "events" -}}
   {{- if and (ne $p $split.featured) (not (in $split.upcoming $p)) -}}
     {{- $list = $split.previousRest -}}
   {{- end -}}

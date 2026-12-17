@@ -2,9 +2,26 @@
 {{- $meta := .Params.metadata | default dict -}}
 {{- $downloads := .Params.downloads | default slice -}}
 {{- $hasAbout := ne (strings.TrimSpace .RawContent) "" -}}
-{{- $hasMeta := or $meta.publisher $meta.contributors $meta.source $meta.license $meta.formats $meta.lastUpdated $meta.coverage $meta.version $meta.identifier $meta.repository -}}
 {{- $usage := .Params.usage | default "" -}}
 {{- $citation := .Params.citation | default "" -}}
+
+{{- $metaDefs := slice
+  (dict "label" "Publisher" "val" $meta.publisher)
+  (dict "label" "Contributors" "val" $meta.contributors)
+  (dict "label" "Source" "val" $meta.source)
+  (dict "label" "License" "val" $meta.license "url" $meta.licenseUrl)
+  (dict "label" "Formats" "val" $meta.formats)
+  (dict "label" "Last updated" "val" $meta.lastUpdated)
+  (dict "label" "Coverage" "val" $meta.coverage)
+  (dict "label" "Version" "val" $meta.version)
+  (dict "label" "Identifier" "val" $meta.identifier "url" $meta.identifierUrl)
+  (dict "label" "Repository" "val" $meta.repository "url" $meta.repositoryUrl)
+-}}
+{{- $metaRows := slice -}}
+{{- range $metaDefs -}}
+  {{- if .val -}}{{- $metaRows = $metaRows | append . -}}{{- end -}}
+{{- end -}}
+{{- $hasMeta := gt (len $metaRows) 0 -}}
 
 <main class="dataset-detail-main">
   <div class="dataset-detail">
@@ -45,7 +62,7 @@
               </div>
               {{- with $item.url }}
                 {{- $resolved := partial "resolve-url.html" . -}}
-                {{- $isExternal := strings.HasPrefix $resolved "http" -}}
+                {{- $isExternal := or $item.external (findRE "^https?://" $resolved) -}}
               <a class="download-card__action" href="{{ $resolved }}"{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
                 {{ $item.label | default "Download" }} &rarr;
               </a>
@@ -59,10 +76,7 @@
         {{- if $hasAbout }}
         <section class="detail-section" id="about" aria-labelledby="about-heading">
           <h2 class="eyebrow eyebrow--muted" id="about-heading">ABOUT THE DATASET</h2>
-
-          <div class="detail-prose">
-            {{ .Content }}
-          </div>
+          <div class="detail-prose">{{ .Content }}</div>
         </section>
         {{- end }}
 
@@ -71,80 +85,17 @@
           <h2 class="eyebrow eyebrow--muted" id="metadata-heading">METADATA</h2>
 
           <dl class="metadata-list">
-            {{- with $meta.publisher }}
+            {{- range $metaRows }}
+              {{- $row := . -}}
             <div class="metadata-row">
-              <dt>Publisher</dt>
-              <dd>{{ . }}</dd>
-            </div>
-            {{- end }}
-            {{- with $meta.contributors }}
-            <div class="metadata-row">
-              <dt>Contributors</dt>
-              <dd>{{ . }}</dd>
-            </div>
-            {{- end }}
-            {{- with $meta.source }}
-            <div class="metadata-row">
-              <dt>Source</dt>
-              <dd>{{ . }}</dd>
-            </div>
-            {{- end }}
-            {{- with $meta.license }}
-            <div class="metadata-row">
-              <dt>License</dt>
+              <dt>{{ $row.label }}</dt>
               <dd>
-                {{- with $meta.licenseUrl -}}
-                <a href="{{ . }}" target="_blank" rel="noopener">{{ $meta.license }}</a>
+                {{- with $row.url -}}
+                  {{- $href := partial "resolve-url.html" . -}}
+                  {{- $ext := findRE "^https?://" $href -}}
+                <a href="{{ $href }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ $row.val }}</a>
                 {{- else -}}
-                {{ . }}
-                {{- end -}}
-              </dd>
-            </div>
-            {{- end }}
-            {{- with $meta.formats }}
-            <div class="metadata-row">
-              <dt>Formats</dt>
-              <dd>{{ . }}</dd>
-            </div>
-            {{- end }}
-            {{- with $meta.lastUpdated }}
-            <div class="metadata-row">
-              <dt>Last updated</dt>
-              <dd>{{ . }}</dd>
-            </div>
-            {{- end }}
-            {{- with $meta.coverage }}
-            <div class="metadata-row">
-              <dt>Coverage</dt>
-              <dd>{{ . }}</dd>
-            </div>
-            {{- end }}
-            {{- with $meta.version }}
-            <div class="metadata-row">
-              <dt>Version</dt>
-              <dd>{{ . }}</dd>
-            </div>
-            {{- end }}
-            {{- with $meta.identifier }}
-            <div class="metadata-row">
-              <dt>Identifier</dt>
-              <dd>
-                {{- with $meta.identifierUrl -}}
-                <a href="{{ . }}" target="_blank" rel="noopener">{{ $meta.identifier }}</a>
-                {{- else -}}
-                {{ . }}
-                {{- end -}}
-              </dd>
-            </div>
-            {{- end }}
-            {{- with $meta.repository }}
-            <div class="metadata-row">
-              <dt>Repository</dt>
-              <dd>
-                {{- with $meta.repositoryUrl -}}
-                <a href="{{ . }}" target="_blank" rel="noopener">{{ $meta.repository }}</a>
-                {{- else -}}
-                {{ . }}
+                {{ $row.val }}
                 {{- end -}}
               </dd>
             </div>
@@ -155,23 +106,15 @@
 
         {{- with $usage }}
         <section class="detail-section" id="usage" aria-labelledby="usage-heading">
-          <div class="detail-section__head">
-            <h2 class="eyebrow eyebrow--muted" id="usage-heading">USAGE</h2>
-            <span class="copy-status" aria-live="polite"></span>
-          </div>
-
-          <pre class="usage-code" data-copy role="button" tabindex="0" title="Click to copy"><code>{{ strings.TrimSpace . }}</code></pre>
+          <h2 class="eyebrow eyebrow--muted" id="usage-heading">USAGE</h2>
+          <pre class="usage-code"><code>{{ strings.TrimSpace . }}</code></pre>
         </section>
         {{- end }}
 
         {{- with $citation }}
         <section class="detail-section" id="citation" aria-labelledby="citation-heading">
-          <div class="detail-section__head">
-            <h2 class="eyebrow eyebrow--muted" id="citation-heading">CITATION</h2>
-            <span class="copy-status" aria-live="polite"></span>
-          </div>
-
-          <p class="citation-text" data-copy role="button" tabindex="0" title="Click to copy">{{ strings.TrimSpace . }}</p>
+          <h2 class="eyebrow eyebrow--muted" id="citation-heading">CITATION</h2>
+          <p class="citation-text">{{ strings.TrimSpace . }}</p>
         </section>
         {{- end }}
       </div>
@@ -189,58 +132,4 @@
     </aside>
   </div>
 </main>
-{{ end }}
-
-{{ define "scripts" }}
-  <script>
-    (() => {
-      const links = Array.from(document.querySelectorAll(".dataset-toc__nav a"));
-      const secs = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-      if (links.length && secs.length) {
-        let ticking = false;
-        const updateToc = () => {
-          ticking = false;
-          const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-          let active = atBottom ? secs[secs.length - 1] : secs[0];
-          if (!atBottom) {
-            const cutoff = window.innerHeight * 0.3;
-            for (const s of secs) {
-              if (s.getBoundingClientRect().top <= cutoff) active = s;
-            }
-          }
-          const href = `#${active.id}`;
-          links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === href));
-        };
-        const onScroll = () => {
-          if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(updateToc);
-          }
-        };
-        window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", onScroll, { passive: true });
-        updateToc();
-      }
-
-      const root = document.querySelector(".dataset-detail__sections");
-      if (!root || !navigator.clipboard) return;
-      const copy = (el) => navigator.clipboard.writeText(el.textContent.trim()).then(() => {
-        const s = el.closest(".detail-section")?.querySelector(".copy-status");
-        if (!s) return;
-        s.textContent = "Copied";
-        s.classList.add("is-visible");
-        clearTimeout(el._t);
-        el._t = setTimeout(() => s.classList.remove("is-visible"), 1500);
-      }).catch(() => {});
-      root.addEventListener("click", (e) => {
-        const el = e.target.closest("[data-copy]");
-        if (el && !window.getSelection()?.toString()) copy(el);
-      });
-      root.addEventListener("keydown", (e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        const el = e.target.closest("[data-copy]");
-        if (el) { e.preventDefault(); copy(el); }
-      });
-    })();
-  </script>
 {{ end }}

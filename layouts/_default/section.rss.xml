@@ -1,20 +1,12 @@
-{{- $isEvents := eq .Section "events" -}}
-{{- $isProjects := eq .Section "projects" -}}
-{{- $isDatasets := eq .Section "datasets" -}}
-{{- $target := cond $isEvents "events" (cond $isProjects "projects" (cond $isDatasets "datasets" "posts")) -}}
+{{- $target := cond (eq .Section "blog") "posts" .Section -}}
 {{- $rawPages := where site.RegularPages "Section" $target -}}
-{{- $pages := cond (or $isProjects $isDatasets) (sort $rawPages "Weight" "asc") (sort $rawPages "Date" "desc") -}}
+{{- $pages := cond (or (eq $target "projects") (eq $target "datasets")) (sort $rawPages "Weight" "asc") (sort $rawPages "Date" "desc") -}}
 {{- $limit := .Site.Config.Services.RSS.Limit -}}
-{{- if ge $limit 1 -}}
-  {{- $pages = $pages | first $limit -}}
+{{- if ge $limit 1 -}}{{- $pages = $pages | first $limit -}}{{- end -}}
+{{- $lastDate := false -}}
+{{- range sort $pages "Date" "desc" -}}
+  {{- if not .Date.IsZero -}}{{- $lastDate = .Date -}}{{- break -}}{{- end -}}
 {{- end -}}
-{{- $dated := slice -}}
-{{- range $pages -}}
-  {{- if not .Date.IsZero -}}
-    {{- $dated = $dated | append . -}}
-  {{- end -}}
-{{- end -}}
-{{- $dated = sort $dated "Date" "desc" -}}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -22,8 +14,8 @@
     <link>{{ .Permalink }}</link>
     <description>{{ .Description | default .Site.Params.description }}</description>
     <language>{{ .Site.Language.Locale | default "en-us" }}</language>
-    {{- with index $dated 0 }}
-    <lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- with $lastDate }}
+    <lastBuildDate>{{ .Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
     {{- end }}
     {{- with .OutputFormats.Get "RSS" }}
     <atom:link href="{{ .Permalink }}" rel="self" type="{{ .MediaType }}" />
@@ -32,13 +24,16 @@
       {{- $link := .Permalink -}}
       {{- $guid := .Permalink -}}
       {{- $desc := .Description | default .Params.description -}}
-      {{- if or $isEvents $isProjects -}}
+      {{- if or (eq $target "events") (eq $target "projects") -}}
         {{- $linkInfo := partial "item-link.html" . -}}
         {{- $link = cond (strings.HasPrefix $linkInfo.rawUrl "http") $linkInfo.rawUrl (printf "%s#%s" $.Permalink $linkInfo.id) -}}
         {{- $guid = printf "%s#%s" $.Permalink $linkInfo.id -}}
-        {{- if $isEvents -}}
+        {{- if eq $target "events" -}}
           {{- $dates := partial "event-dates.html" . -}}
-          {{- $desc = printf "%s · %s — %s" $dates.dateText .Params.location .Params.description -}}
+          {{- $parts := slice $dates.dateText -}}
+          {{- with .Params.location -}}{{- $parts = $parts | append . -}}{{- end -}}
+          {{- $summary := delimit $parts " · " -}}
+          {{- $desc = cond (ne (.Params.description | default "") "") (printf "%s — %s" $summary .Params.description) $summary -}}
         {{- end -}}
       {{- end }}
     <item>

@@ -1,5 +1,5 @@
 {{- $u := . -}}
-{{- if and $u (not (strings.HasPrefix $u "http://")) (not (strings.HasPrefix $u "https://")) (not (strings.HasPrefix $u "mailto:")) (not (strings.HasPrefix $u "#")) -}}
+{{- if and $u (not (findRE "^(https?:|mailto:|tel:|#|//)" $u)) -}}
   {{- $u = strings.TrimPrefix "/" $u | relURL -}}
 {{- end -}}
 {{- return $u -}}

@@ -13,20 +13,23 @@
 {{- else if eq $fk "all" -}}
   {{- $listPages = $all -}}
 {{- else -}}
+  {{- $fvSlug := strings.TrimPrefix "#" $fv | urlize -}}
   {{- range $all -}}
     {{- $keep := false -}}
     {{- if eq $fk "tag" -}}
-      {{- $keep = in .Params.tags $fv -}}
+      {{- range .Params.tags -}}
+        {{- if eq (strings.TrimPrefix "#" . | urlize) $fvSlug -}}{{- $keep = true -}}{{- end -}}
+      {{- end -}}
     {{- else if eq $fk "year" -}}
       {{- $keep = eq (.Date.Format "2006") $fv -}}
     {{- else if eq $fk "author" -}}
-      {{- $keep = eq (.Params.author | default "odk") $fv -}}
+      {{- $keep = eq (urlize (.Params.author | default "odk")) (urlize $fv) -}}
     {{- end -}}
     {{- if $keep -}}{{- $listPages = $listPages | append . -}}{{- end -}}
   {{- end -}}
 {{- end -}}
 
-{{- $pageSize := cond (eq $fk "all") (int (math.Max (float (len $listPages)) 1.0)) (site.Params.pagerSize | default 8) -}}
+{{- $pageSize := cond (eq $fk "all") (cond (gt (len $listPages) 0) (len $listPages) 1) (site.Params.pagerSize | default 8) -}}
 {{- $paginator := .Paginate $listPages $pageSize -}}
 {{- $.Scratch.Set "searchItems" (cond (eq $fk "") $all $listPages) -}}
 
@@ -35,7 +38,7 @@
 
   <section class="section section--blog">
     {{- if and (eq $fk "") (eq $paginator.PageNumber 1) $featured -}}
-    <article class="featured">
+    <article class="featured" data-search-hide>
       <div class="featured-copy">
         <span class="eyebrow">FEATURED</span>
         <h2><a href="{{ $featured.RelPermalink }}">{{ $featured.Title }}</a></h2>
@@ -54,9 +57,11 @@
     </article>
     {{- end -}}
 
-    <div class="post-list">
-      {{- range $paginator.Pages -}}
-        {{ partial "post-row.html" . }}
+    <div class="post-list" data-search-list>
+      {{- if gt (len $paginator.Pages) 0 -}}
+        {{- range $paginator.Pages -}}{{ partial "post-row.html" . }}{{- end -}}
+      {{- else if ne $fk "" -}}
+        <p class="listing-empty">No matching blog posts found.</p>
       {{- end -}}
     </div>
   </section>
