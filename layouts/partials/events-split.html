@@ -1,0 +1,26 @@
+{{- $today := now.Format "2006-01-02" -}}
+{{- $upcoming := slice -}}
+{{- $previous := slice -}}
+{{- $allDesc := sort (where site.RegularPages "Section" "events") "Date" "desc" -}}
+{{- $featured := index (where $allDesc "Params.featured" true) 0 | default false -}}
+{{- range $allDesc -}}
+  {{- $endDate := .Date -}}
+  {{- with .Params.end_date -}}
+    {{- $endDate = time.AsTime (printf "%v" .) -}}
+  {{- end -}}
+  {{- $endStr := $endDate.Format "2006-01-02" -}}
+  {{- $isUp := or (eq .Params.status "upcoming") (and (ne .Params.status "previous") (ge $endStr $today)) -}}
+  {{- if $isUp -}}
+    {{- $upcoming = $upcoming | append . -}}
+  {{- else -}}
+    {{- $previous = $previous | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $upcoming = sort $upcoming "Date" "asc" -}}
+{{- $upcomingRest := $upcoming -}}
+{{- $previousRest := $previous -}}
+{{- if $featured -}}
+  {{- $upcomingRest = $upcoming | complement (slice $featured) -}}
+  {{- $previousRest = $previous | complement (slice $featured) -}}
+{{- end -}}
+{{- return (dict "featured" $featured "upcoming" $upcoming "upcomingRest" $upcomingRest "previousRest" $previousRest) -}}

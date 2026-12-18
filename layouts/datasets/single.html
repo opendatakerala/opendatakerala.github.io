@@ -1,0 +1,163 @@
+{{ define "main" }}
+{{- $meta := .Params.metadata | default dict -}}
+{{- $downloads := .Params.downloads | default slice -}}
+{{- $hasAbout := ne (strings.TrimSpace .RawContent) "" -}}
+{{- $usage := .Params.usage | default "" -}}
+{{- $citation := .Params.citation | default "" -}}
+
+{{- $metaDefs := slice
+  (dict "label" "Publisher" "val" $meta.publisher)
+  (dict "label" "Contributors" "val" $meta.contributors)
+  (dict "label" "Source" "val" $meta.source)
+  (dict "label" "License" "val" $meta.license "url" $meta.licenseUrl)
+  (dict "label" "Formats" "val" $meta.formats)
+  (dict "label" "Last updated" "val" $meta.lastUpdated)
+  (dict "label" "Coverage" "val" $meta.coverage)
+  (dict "label" "Version" "val" $meta.version)
+  (dict "label" "Identifier" "val" $meta.identifier "url" $meta.identifierUrl)
+  (dict "label" "Repository" "val" $meta.repository "url" $meta.repositoryUrl)
+-}}
+{{- $metaRows := slice -}}
+{{- range $metaDefs -}}
+  {{- if .val -}}{{- $metaRows = $metaRows | append . -}}{{- end -}}
+{{- end -}}
+{{- $hasMeta := gt (len $metaRows) 0 -}}
+
+<main class="dataset-detail-main">
+  <div class="dataset-detail">
+    <article class="dataset-detail__content">
+      <header class="dataset-detail__header">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="{{ "" | relURL }}">Home</a>
+          <span aria-hidden="true">&rsaquo;</span>
+          <a href="{{ "datasets/" | relURL }}">Datasets</a>
+          <span aria-hidden="true">&rsaquo;</span>
+          <span>{{ .Title }}</span>
+        </nav>
+
+        <h1>{{ .Title }}</h1>
+
+        {{- with (.Params.description | default .Description) }}
+        <p class="dataset-detail__lead">{{ . }}</p>
+        {{- end }}
+      </header>
+
+      <div class="dataset-detail__sections">
+        {{- if gt (len $downloads) 0 }}
+        <section class="detail-section" id="download" aria-labelledby="download-heading">
+          <h2 class="eyebrow eyebrow--muted" id="download-heading">DOWNLOAD</h2>
+
+          <div class="download-list">
+            {{- range $downloads }}
+              {{- $item := . -}}
+            <div class="download-card">
+              <div class="download-card__body">
+                {{- with $item.format }}
+                <span class="dataset-format">{{ . }}</span>
+                {{- end }}
+                <h3 class="download-card__title">{{ $item.title }}</h3>
+                {{- with $item.description }}
+                <p class="download-card__desc">{{ . }}</p>
+                {{- end }}
+              </div>
+              {{- with $item.url }}
+                {{- $resolved := partial "resolve-url.html" . -}}
+                {{- $isExternal := or $item.external (findRE "^https?://" $resolved) -}}
+              <a class="download-card__action" href="{{ $resolved }}"{{ if $isExternal }} target="_blank" rel="noopener"{{ end }}>
+                {{ $item.label | default "Download" }} &rarr;
+              </a>
+              {{- end }}
+            </div>
+            {{- end }}
+          </div>
+        </section>
+        {{- end }}
+
+        {{- if $hasAbout }}
+        <section class="detail-section" id="about" aria-labelledby="about-heading">
+          <h2 class="eyebrow eyebrow--muted" id="about-heading">ABOUT THE DATASET</h2>
+          <div class="detail-prose">{{ .Content }}</div>
+        </section>
+        {{- end }}
+
+        {{- if $hasMeta }}
+        <section class="detail-section" id="metadata" aria-labelledby="metadata-heading">
+          <h2 class="eyebrow eyebrow--muted" id="metadata-heading">METADATA</h2>
+
+          <dl class="metadata-list">
+            {{- range $metaRows }}
+              {{- $row := . -}}
+            <div class="metadata-row">
+              <dt>{{ $row.label }}</dt>
+              <dd>
+                {{- with $row.url -}}
+                  {{- $href := partial "resolve-url.html" . -}}
+                  {{- $ext := findRE "^https?://" $href -}}
+                <a href="{{ $href }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ $row.val }}</a>
+                {{- else -}}
+                {{ $row.val }}
+                {{- end -}}
+              </dd>
+            </div>
+            {{- end }}
+          </dl>
+        </section>
+        {{- end }}
+
+        {{- with $usage }}
+        <section class="detail-section" id="usage" aria-labelledby="usage-heading">
+          <h2 class="eyebrow eyebrow--muted" id="usage-heading">USAGE</h2>
+          <pre class="usage-code"><code>{{ strings.TrimSpace . }}</code></pre>
+        </section>
+        {{- end }}
+
+        {{- with $citation }}
+        <section class="detail-section" id="citation" aria-labelledby="citation-heading">
+          <h2 class="eyebrow eyebrow--muted" id="citation-heading">CITATION</h2>
+          <p class="citation-text">{{ strings.TrimSpace . }}</p>
+        </section>
+        {{- end }}
+      </div>
+    </article>
+
+    {{- if or (gt (len $downloads) 0) $hasAbout $hasMeta $usage $citation }}
+    <aside class="dataset-toc" aria-label="On this page">
+      <h2 class="dataset-toc__heading">CONTENTS</h2>
+      <nav class="dataset-toc__nav">
+        {{- if gt (len $downloads) 0 }}<a href="#download">Download</a>{{ end -}}
+        {{- if $hasAbout }}<a href="#about">About the dataset</a>{{ end -}}
+        {{- if $hasMeta }}<a href="#metadata">Metadata</a>{{ end -}}
+        {{- if $usage }}<a href="#usage">Usage</a>{{ end -}}
+        {{- if $citation }}<a href="#citation">Citation</a>{{ end -}}
+      </nav>
+    </aside>
+    {{- end }}
+  </div>
+</main>
+{{ end }}
+
+{{ define "scripts" }}
+  <script>
+    (() => {
+      const links = [...document.querySelectorAll(".dataset-toc__nav a")];
+      const secs = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      if (!links.length || !secs.length) return;
+      let raf = 0;
+      const update = () => {
+        raf = 0;
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+        let active = atBottom ? secs[secs.length - 1] : secs[0];
+        if (!atBottom) {
+          const cutoff = window.innerHeight * 0.35;
+          for (const s of secs) if (s.getBoundingClientRect().top <= cutoff) active = s;
+        }
+        const href = `#${active.id}`;
+        links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === href));
+      };
+      const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule, { passive: true });
+      update();
+    })();
+  </script>
+{{ end }}

@@ -1,0 +1,68 @@
+{{- $img := .image | default "" -}}
+{{- $isPoster := .poster | default false -}}
+{{- $isTop := .top | default false -}}
+{{- $square := .square | default false -}}
+
+{{- if and $square (not $isPoster) -}}
+  {{- return (dict "class" "media media--square" "style" "" "compactTablet" false "ratio" 1.0) -}}
+{{- end -}}
+
+{{- $mediaClasses := slice "media" -}}
+{{- $mediaStyle := "" -}}
+{{- $compactTablet := false -}}
+{{- $effectiveRatio := div 16.0 9.0 -}}
+
+{{- if $img -}}
+  {{- $cleanImg := strings.TrimPrefix "/" $img -}}
+  {{- $isRemote := or (strings.HasPrefix $img "http://") (strings.HasPrefix $img "https://") -}}
+  {{- $ext := lower (path.Ext $cleanImg) -}}
+  {{- $isRaster := in (slice ".jpg" ".jpeg" ".png" ".gif" ".webp") $ext -}}
+  {{- $imgW := 0 -}}
+  {{- $imgH := 0 -}}
+
+  {{- if and $isRaster (not $isRemote) -}}
+    {{- with resources.Get $cleanImg -}}
+      {{- $imgW = .Width -}}
+      {{- $imgH = .Height -}}
+    {{- else -}}
+      {{- $staticPath := printf "static/%s" $cleanImg -}}
+      {{- if fileExists $staticPath -}}
+        {{- $cfg := imageConfig $staticPath -}}
+        {{- $imgW = $cfg.Width -}}
+        {{- $imgH = $cfg.Height -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if and (gt $imgW 0) (gt $imgH 0) -}}
+    {{- $ratio := div (float $imgW) (float $imgH) -}}
+    {{- if lt $ratio 0.68 -}}
+      {{- $mediaClasses = $mediaClasses | append "media--poster" "media--contain" -}}
+      {{- $effectiveRatio = 0.75 -}}
+    {{- else if le $ratio 2.05 -}}
+      {{- $mediaStyle = printf "--media-ratio: %d / %d;" $imgW $imgH -}}
+      {{- $effectiveRatio = $ratio -}}
+    {{- else -}}
+      {{- $mediaClasses = $mediaClasses | append "media--contain" -}}
+    {{- end -}}
+    {{- if lt $ratio 0.90 -}}
+      {{- $mediaClasses = $mediaClasses | append "media--portrait" -}}
+    {{- end -}}
+    {{- $compactTablet = le $ratio 1.12 -}}
+  {{- else if $isPoster -}}
+    {{- $mediaClasses = $mediaClasses | append "media--poster" "media--portrait" -}}
+    {{- $compactTablet = true -}}
+    {{- $effectiveRatio = 0.75 -}}
+  {{- end -}}
+
+  {{- if and $isTop (not (in $mediaClasses "media--contain")) -}}
+    {{- $mediaClasses = $mediaClasses | append "media--top" -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict
+  "class" (delimit $mediaClasses " ")
+  "style" $mediaStyle
+  "compactTablet" $compactTablet
+  "ratio" $effectiveRatio
+) -}}

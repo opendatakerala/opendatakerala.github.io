@@ -1,0 +1,23 @@
+{{- $tags := dict -}}
+
+{{- range partial "scan-frontmatter.html" "content/projects" -}}
+  {{- range .tags -}}
+    {{- $tags = merge $tags (dict (strings.TrimPrefix "#" . | urlize) .) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $pages := slice (dict "path" "all" "title" "All Projects" "fk" "all" "fv" "All") -}}
+{{- range $slug, $val := $tags -}}
+  {{- $pages = $pages | append (dict "path" (printf "tag/%s" $slug) "title" (printf "Projects — %s" $val) "fk" "tag" "fv" $val) -}}
+{{- end -}}
+
+{{- range $pages -}}
+  {{- $.AddPage (dict
+    "kind" "section"
+    "path" .path
+    "title" .title
+    "outputs" (slice "HTML")
+    "params" (dict "filterKind" .fk "filterValue" .fv)
+    "build" (dict "render" "always" "list" "never")
+  ) -}}
+{{- end -}}

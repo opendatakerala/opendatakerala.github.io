@@ -1,5 +1,61 @@
-<footer class="bd-footer fixed-bottom  mt-5 mt-md-5 bg-body-tertiary text-bg-primary" data-bs-theme="dark">
-    <div class="container text-center">
-      <span class="text-muted">© Except where otherwise noted, content on this site is licensed under the <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC-BY-SA</a> license. 2024</span>
+{{- $home := "" | relURL -}}
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-intro">
+        <a class="pill pill--inverse" href="https://t.me/opendatakerala" target="_blank" rel="noopener">
+          Get Involved <img src="{{ "assets/arrow-right.svg" | relURL }}" alt="" />
+        </a>
+        <p>
+          Whether you’re a mapper, developer, researcher, or curious newcomer, we’d love to build with you.
+          Join our Telegram group to say hello, share ideas, and start contributing.
+        </p>
+        <div class="social-links" aria-label="Social media links">
+          <a href="https://facebook.com/opendatakerala" target="_blank" rel="noopener" aria-label="Facebook">
+            <i class="ph-fill ph-facebook-logo" aria-hidden="true"></i>
+          </a>
+          <a href="https://instagram.com/opendatakerala" target="_blank" rel="noopener" aria-label="Instagram">
+            <i class="ph-fill ph-instagram-logo" aria-hidden="true"></i>
+          </a>
+          <a href="https://twitter.com/opendatakerala" target="_blank" rel="noopener" aria-label="Twitter / X">
+            <i class="ph-fill ph-x-logo" aria-hidden="true"></i>
+          </a>
+          <a href="mailto:opendatakerala@gmail.com" aria-label="Email">
+            <i class="ph-fill ph-envelope-simple" aria-hidden="true"></i>
+          </a>
+          <a href="https://t.me/opendatakerala" target="_blank" rel="noopener" aria-label="Telegram">
+            <i class="ph-fill ph-telegram-logo" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <div class="footer-links-col">
+          <a href="{{ $home }}">Home</a>
+          <a href="{{ "blog/" | relURL }}">Blogs</a>
+          <a href="{{ $home }}#stories">News</a>
+          <a href="{{ $home }}#community">Community</a>
+          <a href="https://github.com/opendatakerala" target="_blank" rel="noopener">Source Code</a>
+        </div>
+        <div class="footer-links-col">
+          <a href="{{ "projects/" | relURL }}">Projects</a>
+          <a href="{{ "events/" | relURL }}">Events</a>
+          <a href="{{ "datasets/" | relURL }}">Datasets</a>
+          <a href="{{ "posts/odk-logo-release/" | relURL }}">Branding</a>
+          <a href="{{ $home }}#community">Privacy Policy</a>
+        </div>
+      </div>
     </div>
-  </footer>
+
+    <div class="footer-brand">
+      <span class="logo" role="img" aria-label="OpenDataKerala">
+        {{ partial "footer-logo.html" . }}
+      </span>
+
+      <span class="copyright">
+        <i class="ph ph-copyright" aria-hidden="true"></i>
+        {{ .Site.Params.copyrightYear | default (now.Format "2006") }} Open Data Kerala · Licensed under CC BY-SA 4.0
+      </span>
+    </div>
+  </div>
+</footer>

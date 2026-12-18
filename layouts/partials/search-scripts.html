@@ -1,0 +1,38 @@
+{{- $sec := .section -}}
+{{- $activeTag := .activeTag | default "" -}}
+{{- $queries := slice -}}
+{{- $split := cond (eq $sec "events") (partialCached "events-split.html" . "events") false -}}
+
+<template id="search-pool">
+{{- range .items -}}
+  {{- if eq $sec "events" -}}
+    {{- $dates := partial "event-dates.html" . -}}
+    {{- $status := cond (in $split.upcoming .) "upcoming" "previous" -}}
+    {{- $parts := slice .Title .Params.description .Params.location $dates.dateText (.Date.Format "2006") (.Date.Format "Jan") $status -}}
+    {{- range .Params.types -}}{{- $parts = $parts | append . -}}{{- end -}}
+    {{- $queries = $queries | append (delimit $parts " ") -}}
+    {{ partial "event-row.html" . }}
+  {{- else if eq $sec "projects" -}}
+    {{- $parts := slice .Title (.Params.description | default .Description) -}}
+    {{- range (.Params.tags | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
+    {{- $queries = $queries | append (delimit $parts " ") -}}
+    {{ partial "project-card.html" (dict "page" . "featured" false "activeTag" $activeTag) }}
+  {{- else if eq $sec "datasets" -}}
+    {{- $updated := .Params.updatedLabel | default (cond (not .Date.IsZero) (printf "Updated %s" (.Date.Format "Jan 2006")) "") -}}
+    {{- $parts := slice .Title (.Params.description | default .Description) $updated -}}
+    {{- range (.Params.categories | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
+    {{- range (.Params.formats | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
+    {{- $queries = $queries | append (delimit $parts " ") -}}
+    {{ partial "dataset-card.html" . }}
+  {{- else if eq $sec "blogs" -}}
+    {{- $author := partial "author.html" . -}}
+    {{- $parts := slice .Title .Description $author.name (.Date.Format "January 2, 2006") (.Date.Format "2006") -}}
+    {{- range (.Params.tags | default slice) -}}{{- $parts = $parts | append . -}}{{- end -}}
+    {{- $queries = $queries | append (delimit $parts " ") -}}
+    {{ partial "post-row.html" . }}
+  {{- end -}}
+{{- end -}}
+</template>
+{{- printf "<script type=\"application/json\" id=\"search-data\">%s</script>" ($queries | jsonify) | safeHTML -}}
+{{ $js := resources.Get "js/search.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

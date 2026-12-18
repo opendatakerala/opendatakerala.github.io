@@ -1,0 +1,55 @@
+{{ define "main" }}
+{{- $fk := .Params.filterKind | default "" -}}
+{{- $fv := .Params.filterValue | default "" -}}
+{{- $all := sort (where site.RegularPages "Section" "datasets") "Weight" "asc" -}}
+{{- $secPage := site.GetPage "/datasets" -}}
+
+{{- $list := slice -}}
+{{- if or (eq $fk "") (eq $fk "all") -}}
+  {{- $list = $all -}}
+{{- else -}}
+  {{- $fvSlug := urlize $fv -}}
+  {{- range $all -}}
+    {{- $matched := false -}}
+    {{- $items := cond (eq $fk "category") .Params.categories .Params.formats -}}
+    {{- range $items -}}
+      {{- if eq (urlize .) $fvSlug -}}{{- $matched = true -}}{{- end -}}
+    {{- end -}}
+    {{- if $matched -}}{{- $list = $list | append . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $pageSize := cond (eq $fk "all") (cond (gt (len $list) 0) (len $list) 1) (site.Params.pagerSize | default 8) -}}
+{{- $paginator := .Paginate $list $pageSize -}}
+{{- $.Scratch.Set "searchItems" (cond (eq $fk "") $all $list) -}}
+
+<main class="listing-main">
+  {{ partial "listing-hero.html" . }}
+
+  <section class="section datasets-section"{{ if eq $fk "" }} aria-labelledby="all-datasets-heading"{{ end }}>
+    {{- if eq $fk "" }}
+    <h2 class="eyebrow eyebrow--muted" id="all-datasets-heading" data-search-hide>ALL DATASETS</h2>
+    {{- end }}
+
+    <div class="dataset-list" data-search-list>
+      {{- if gt (len $paginator.Pages) 0 -}}
+        {{- range $paginator.Pages -}}
+          {{ partial "dataset-card.html" . }}
+        {{- end -}}
+      {{- else if ne $fk "" -}}
+        <p class="listing-empty">No matching datasets found.</p>
+      {{- end -}}
+    </div>
+  </section>
+
+  {{ partial "pagination.html" (dict "paginator" $paginator "page" .) }}
+
+  {{- if eq $fk "" }}
+  <p class="section datasets-more" data-search-hide>{{ $secPage.Params.footerNote | default "More datasets coming soon" }}</p>
+  {{- end }}
+</main>
+{{ end }}
+
+{{ define "scripts" }}
+  {{ partial "search-scripts.html" (dict "section" "datasets" "items" ($.Scratch.Get "searchItems")) }}
+{{ end }}

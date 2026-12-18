@@ -1,0 +1,46 @@
+{{ define "main" }}
+<main class="article-page">
+  <article class="article">
+    <header class="article-heading">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ "" | relURL }}">Home</a>
+        <span aria-hidden="true">&rsaquo;</span>
+        <a href="{{ "blog/" | relURL }}">Blog</a>
+        <span aria-hidden="true">&rsaquo;</span>
+        <span>{{ .Title }}</span>
+      </nav>
+
+      <h1>{{ .Title }}</h1>
+
+      <div class="author-meta article-meta">
+        {{ partial "author-badge.html" (dict "page" . "lazy" false) }}
+        <span class="dot" aria-hidden="true">&bull;</span>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+        <span class="dot" aria-hidden="true">&bull;</span>
+        <span>{{ .ReadingTime }} Minute Read</span>
+      </div>
+    </header>
+
+    <div class="article-body">
+      {{ .Content }}
+
+      <div class="updated">
+        <span>Published: {{ .Date.Format "January 2, 2006" }}</span>
+        <span class="dot" aria-hidden="true">&bull;</span>
+        <a href="{{ "blog/" | relURL }}"><i class="ph ph-rss" aria-hidden="true"></i> All Community Posts</a>
+      </div>
+    </div>
+
+    <div class="article-extras">
+      {{- with .Params.tags }}
+      <div class="tags" aria-label="Post tags">
+        {{- range . }}
+        <a href="{{ printf "blog/tag/%s/" (strings.TrimPrefix "#" . | urlize) | relURL }}">{{ . }}</a>
+        {{- end }}
+      </div>
+      {{- end }}
+      <a class="back-link" href="{{ "blog/" | relURL }}">&larr; Back to all posts</a>
+    </div>
+  </article>
+</main>
+{{ end }}

@@ -1,0 +1,137 @@
+{{ define "main" }}
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Kerala’s data back in the hands of <span>its people</span></h1>
+      <p>
+        Community-driven initiative dedicated to creating, curating, and sharing open data to
+        drive social and environmental change in Kerala.
+      </p>
+    </div>
+
+    <div class="hero-cards" aria-label="Examples of open data in action">
+      <article class="hero-card hero-card--maps" tabindex="0">
+        <img class="hero-card__bg" src="{{ "assets/card-maps-pattern.svg" | relURL }}" alt="" />
+        <h2 class="hero-card__title">Maps &amp;<br />Geodata</h2>
+        <img class="hero-card__art" src="{{ "assets/card-maps-bird.svg" | relURL }}" alt="" />
+      </article>
+
+      <article class="hero-card hero-card--biodiversity" tabindex="0">
+        <h2 class="hero-card__title">Biodiversity &amp;<br />Environment</h2>
+        <img class="hero-card__art" src="{{ "assets/card-biodiversity.svg" | relURL }}" alt="" />
+      </article>
+
+      <article class="hero-card hero-card--humanitarian" tabindex="0">
+        <img class="hero-card__art" src="{{ "assets/card-humanitarian.svg" | relURL }}" alt="" />
+        <h2 class="hero-card__title">Humanitarian<br /><span>Efforts</span></h2>
+      </article>
+
+      <article class="hero-card hero-card--governance" tabindex="0">
+        <h2 class="hero-card__title">Governance<br />&amp; Election</h2>
+        <div class="hero-card__art-wrap">
+          <img class="hero-card__art" src="{{ "assets/card-governance.svg" | relURL }}" alt="" />
+        </div>
+      </article>
+
+      <p class="hero-note hero-note--maps">More accurate Maps</p>
+      <p class="hero-note hero-note--biodiversity">Habitat protection</p>
+      <p class="hero-note hero-note--humanitarian">Quicker response</p>
+      <p class="hero-note hero-note--governance">Greater transparency</p>
+    </div>
+  </section>
+
+  <section class="section open-data" id="datasets">
+    <div class="section-head section-head--center">
+      <span class="eyebrow">OPEN PRINCIPLES</span>
+      <h2>Data anyone can use, and the community behind it</h2>
+    </div>
+
+    <p class="open-data__lead">
+      Open data is information that anyone can <em>access</em>, <em>use</em>, <em>modify</em>
+      and <em>share</em> – for any purpose, free of charge.
+    </p>
+
+    <div class="principles">
+      <article class="principle">
+        <div class="principle__top">
+          <img src="{{ "assets/icon-accessible.svg" | relURL }}" alt="" />
+          <span>01</span>
+        </div>
+        <div>
+          <h3>Freely accessible</h3>
+          <p>Anyone can download, explore, or analyse it without any accounts.</p>
+        </div>
+      </article>
+
+      <article class="principle">
+        <div class="principle__top">
+          <img src="{{ "assets/icon-licensed.svg" | relURL }}" alt="" />
+          <span>02</span>
+        </div>
+        <div>
+          <h3>Openly licensed</h3>
+          <p>Released under open licences so it can be legally reused and shared.</p>
+        </div>
+      </article>
+
+      <article class="principle">
+        <div class="principle__top">
+          <img src="{{ "assets/icon-machine-readable.svg" | relURL }}" alt="" />
+          <span>03</span>
+        </div>
+        <div>
+          <h3>Machine readable</h3>
+          <p>Structured in open, standard formats like CSV, JSON, and GeoJSON for easy reuse.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="news">
+    <div class="section-head section-head--split">
+      <div>
+        <span class="eyebrow eyebrow--muted">LATEST</span>
+        <h2>What’s happening</h2>
+      </div>
+      <a href="{{ "blog/" | relURL }}">View All</a>
+    </div>
+
+    {{ partial "latest-grid.html" . }}
+  </section>
+
+  <section class="community" id="community">
+    <div class="section-head section-head--center">
+      <span class="eyebrow">ABOUT US</span>
+      <h2>Who we are and what we do</h2>
+      <p>
+        Open Data Kerala is a community initiative led by the Sahya Digital Conservation
+        Foundation. We work alongside OpenStreetMap Kerala, Wikimedians of Kerala User Group,
+        Swathanthra Malayalam Computing, CODD-Keralam, Geominds, Kerala Biodiversity Monitoring
+        Network, and CitizenScience Kerala. What brings us together is a simple belief:
+        <span>public data should serve the public.</span>
+      </p>
+    </div>
+
+    <div class="story-wrap" id="stories" aria-label="OpenDataKerala in the News">
+      <div class="story-track">
+        {{- range hugo.Data.news }}
+        <article class="story">
+          <span class="tag"><i class="{{ .icon | default "ph ph-newspaper" }}" aria-hidden="true"></i> {{ .outlet }} · {{ .date }}</span>
+          <h3>{{ .title }}</h3>
+          {{ partial "picture.html" (dict "src" .image "alt" .imageAlt "sizes" "(max-width: 45rem) 320px, 365px" "lazy" true) }}
+          <a class="pill pill--dark" href="{{ .url }}" target="_blank" rel="noopener">
+            Read News <img src="{{ "assets/arrow-right.svg" | relURL }}" alt="" />
+          </a>
+        </article>
+        {{- end }}
+      </div>
+    </div>
+
+    <p class="mission">
+      Our mission is to collect, curate, and freely share data about Kerala, including its
+      geography, governance, ecology, and culture, so that everyone who calls this state home
+      can put that knowledge to use.
+    </p>
+  </section>
+</main>
+{{ end }}

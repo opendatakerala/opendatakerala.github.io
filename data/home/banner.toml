@@ -1,8 +1,0 @@
-visible = true
-expiry = "2026-05-10T00:00:00+05:30"
-title = "Kerala Assembly Election 2026 Portal"
-background = "kla2026.png"
-register_url = "https://opendatakerala.org/KLA2026/"
-register_text = "Visit Page"
-readmore_url = "/post/2026/04/03"
-readmore_text = "Read More..."

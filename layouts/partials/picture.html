@@ -1,0 +1,20 @@
+{{- $raw := .src | default "" -}}
+{{- $alt := .alt | default "" -}}
+{{- $sizes := .sizes | default "(max-width: 45rem) 100vw, 720px" -}}
+{{- $avatar := .avatar | default false -}}
+{{- $clean := strings.TrimPrefix "/" $raw -}}
+{{- $isRemote := or (strings.HasPrefix $raw "http://") (strings.HasPrefix $raw "https://") -}}
+{{- $isRaster := and (ne $clean "") (not $isRemote) (in (slice ".jpg" ".jpeg" ".png" ".webp") (lower (path.Ext $clean))) -}}
+
+{{- $variants := dict "w" 0 "h" 0 "srcset" "" -}}
+{{- if $isRaster -}}
+  {{- $mode := cond $avatar "avatar" "responsive" -}}
+  {{- $variants = partialCached "image-variants.html" (dict "path" $clean "mode" $mode) $clean $mode -}}
+{{- end -}}
+
+{{- $w := int (.width | default $variants.w | default 0) -}}
+{{- $h := int (.height | default $variants.h | default 0) -}}
+
+{{- if $variants.srcset -}}<picture><source type="image/webp" srcset="{{ $variants.srcset }}"{{ if not $avatar }} sizes="{{ $sizes }}"{{ end }} />{{- end -}}
+<img src="{{ partial "resolve-url.html" $raw }}" alt="{{ $alt }}"{{ if and (gt $w 0) (gt $h 0) }} width="{{ $w }}" height="{{ $h }}"{{ end }}{{ if .lazy }} loading="lazy"{{ end }}{{ with .fetchpriority }} fetchpriority="{{ . }}"{{ end }} decoding="async" />
+{{- if $variants.srcset -}}</picture>{{- end -}}

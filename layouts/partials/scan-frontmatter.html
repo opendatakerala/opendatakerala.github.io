@@ -1,0 +1,15 @@
+{{- $items := slice -}}
+{{- $dir := . -}}
+{{- range os.ReadDir $dir -}}
+  {{- if and (not .IsDir) (ne .Name "_index.md") (strings.HasSuffix .Name ".md") -}}
+    {{- $raw := os.ReadFile (printf "%s/%s" $dir .Name) -}}
+    {{- $m := findRESubmatch "(?s)^(?:\\xef\\xbb\\xbf)?---\\r?\\n(.*?)\\r?\\n---(?:\\r?\\n|$)" $raw 1 -}}
+    {{- if $m -}}
+      {{- $fm := index (index $m 0) 1 | transform.Unmarshal -}}
+      {{- if and $fm (or (not $fm.draft) site.BuildDrafts) -}}
+        {{- $items = $items | append $fm -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $items -}}

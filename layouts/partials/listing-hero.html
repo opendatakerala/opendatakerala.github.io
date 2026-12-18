@@ -1,0 +1,144 @@
+{{- $key := cond (eq .Section "blog") "blogs" .Section -}}
+{{- $secPage := site.GetPage (printf "/%s" .Section) -}}
+{{- $baseHref := $secPage.RelPermalink -}}
+{{- $label := $secPage.Title | lower -}}
+{{- $emptyLabel := cond (eq $key "blogs") "blog posts" $key -}}
+{{- $fk := .Params.filterKind | default "" -}}
+{{- $fv := .Params.filterValue | default "" -}}
+{{- $defaultPager := site.Params.pagerSize | default 8 -}}
+{{- $isAll := eq $fk "all" -}}
+{{- $isFiltered := and (ne $fk "") (not $isAll) -}}
+{{- $meta := partialCached "listing-meta.html" $key $key -}}
+
+<section class="listing-hero{{ if eq $key "datasets" }} datasets-hero{{ end }}">
+  <span class="eyebrow eyebrow--muted">{{ $secPage.Params.eyebrow }}</span>
+  <div class="listing-title">
+    <h1>{{ $secPage.Params.heading | default $secPage.Title }}</h1>
+    {{- with ($secPage.OutputFormats.Get "RSS") }}
+    <a class="listing-rss" href="{{ .RelPermalink }}" aria-label="{{ $secPage.Title }} RSS feed" title="{{ $secPage.Title }} RSS feed"><i class="ph ph-rss" aria-hidden="true"></i></a>
+    {{- end }}
+  </div>
+  <p>{{ $secPage.Params.lead | default $secPage.Description }}</p>
+  <div class="listing-controls" data-listing="{{ $key }}" data-empty-label="{{ $emptyLabel }}">
+    <input type="checkbox" id="filter-toggle" class="filter-toggle" aria-label="Filter {{ $label }}"{{ if $isFiltered }} checked{{ end }} autocomplete="off" />
+    <div class="listing-search" role="search">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" class="listing-search__input" placeholder="Search {{ $label }}…" aria-label="Search {{ $label }}" autocomplete="off" />
+      <button type="button" class="listing-search__clear" aria-label="Clear search" hidden>
+        <i class="ph ph-x" aria-hidden="true"></i>
+      </button>
+      <label for="filter-toggle" class="listing-search__filter{{ if $isFiltered }} is-active{{ end }}" title="Filter {{ $label }}">
+        <i class="ph ph-funnel" aria-hidden="true"></i>
+      </label>
+    </div>
+
+    <div class="listing-filters" id="listing-filters">
+      <a class="filter-chip" href="{{ $baseHref }}" aria-pressed="{{ eq $fk "" }}">All</a>
+      {{- if or $isAll (gt $meta.count $defaultPager) }}
+      <a class="filter-chip{{ if not $isAll }} filter-chip--nojs{{ end }}" href="{{ cond $isAll $baseHref (printf "%sall/" $baseHref) }}" aria-pressed="{{ $isAll }}">View all ({{ $meta.count }})</a>
+      {{- end }}
+
+      {{- if eq $key "events" -}}
+        {{- $chips := slice (dict "label" "Upcoming" "path" (printf "%supcoming/" $baseHref) "slug" "") -}}
+        {{- $fvSlug := urlize $fv -}}
+        {{- $inQuick := false -}}
+        {{- range (slice "Conference" "Open Data Day" "Workshop" "Meetup") -}}
+          {{- $slug := urlize . -}}
+          {{- if index $meta.slugs $slug -}}
+            {{- if and (eq $fk "type") (eq $fvSlug $slug) -}}{{- $inQuick = true -}}{{- end -}}
+            {{- $chips = $chips | append (dict "label" . "path" (printf "%stype/%s/" $baseHref $slug) "slug" $slug) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if and (eq $fk "type") (not $inQuick) -}}
+          {{- $chips = $chips | append (dict "label" $fv "path" "" "slug" $fvSlug) -}}
+        {{- end -}}
+        {{- range $chips -}}
+          {{- $act := or (and (eq $fk "upcoming") (eq .label "Upcoming")) (and (eq $fk "type") (eq $fvSlug .slug)) -}}
+      <a class="filter-chip" href="{{ cond $act $baseHref .path }}" aria-pressed="{{ $act }}">{{ .label }}</a>
+        {{- end -}}
+
+      {{- else if eq $key "datasets" -}}
+        {{- $fvSlug := urlize $fv -}}
+        {{- range $meta.categories -}}
+          {{- $act := and (eq $fk "category") (eq $fvSlug .key) -}}
+          {{- $href := cond $act $baseHref (printf "%scategory/%s/" $baseHref .key) -}}
+      <a class="filter-chip" href="{{ $href }}" aria-pressed="{{ $act }}">{{ .name }}</a>
+        {{- end -}}
+
+      {{- else -}}
+        {{- $quick := cond (eq $key "projects")
+          (slice "#Governance" "#OpenStreetMap" "#LSGI" "#Election" "#Wikidata" "#Culture" "#Malayalam" "#Health" "#Transit")
+          (slice "#OpenData" "#OpenStreetMap" "#OSMKerala" "#Wikidata" "#LSGI" "#OpenDataDay" "#Covid19" "#Governance") -}}
+        {{- $fvSlug := strings.TrimPrefix "#" $fv | urlize -}}
+        {{- $inQuick := false -}}
+        {{- range $quick -}}
+          {{- $slug := strings.TrimPrefix "#" . | urlize -}}
+          {{- if index $meta.slugs $slug -}}
+            {{- $act := and (eq $fk "tag") (eq $fvSlug $slug) -}}
+            {{- if $act -}}{{- $inQuick = true -}}{{- end -}}
+            {{- $href := cond $act $baseHref (printf "%stag/%s/" $baseHref $slug) -}}
+      <a class="filter-chip" href="{{ $href }}" aria-pressed="{{ $act }}">{{ . }}</a>
+          {{- end -}}
+        {{- end -}}
+        {{- if and (eq $fk "tag") (not $inQuick) -}}
+      <a class="filter-chip" href="{{ $baseHref }}" aria-pressed="true">{{ $fv }}</a>
+        {{- end -}}
+      {{- end -}}
+
+      {{- if gt (len $meta.years) 0 -}}
+        {{- $yearAct := eq $fk "year" -}}
+      <details class="filter-dropdown" name="listing-filter-dropdown">
+        <summary class="filter-chip{{ if $yearAct }} is-active{{ end }}">
+          <span>{{ cond $yearAct $fv "All years" }}</span>
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </summary>
+        <div class="filter-dropdown__menu">
+          <a href="{{ $baseHref }}"{{ if not $yearAct }} aria-current="page"{{ end }}>All years</a>
+          {{- range $meta.years -}}
+            {{- $cur := and $yearAct (eq $fv .) -}}
+          <a href="{{ printf "%syear/%s/" $baseHref . }}"{{ if $cur }} aria-current="page"{{ end }}>{{ . }}</a>
+          {{- end -}}
+        </div>
+      </details>
+      {{- end -}}
+
+      {{- if gt (len $meta.authors) 0 -}}
+        {{- $authAct := eq $fk "author" -}}
+        {{- $authLabel := "All authors" -}}
+        {{- if $authAct -}}
+          {{- $authLabel = (partial "author.html" (dict "Params" (dict "author" $fv))).name -}}
+        {{- end -}}
+      <details class="filter-dropdown" name="listing-filter-dropdown">
+        <summary class="filter-chip{{ if $authAct }} is-active{{ end }}">
+          <span>{{ $authLabel }}</span>
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </summary>
+        <div class="filter-dropdown__menu">
+          <a href="{{ $baseHref }}"{{ if not $authAct }} aria-current="page"{{ end }}>All authors</a>
+          {{- range $meta.authors -}}
+            {{- $cur := and $authAct (eq (urlize $fv) (urlize .key)) -}}
+          <a href="{{ printf "%sauthor/%s/" $baseHref (urlize .key) }}"{{ if $cur }} aria-current="page"{{ end }}>{{ .name }}</a>
+          {{- end -}}
+        </div>
+      </details>
+      {{- end -}}
+
+      {{- if gt (len $meta.formats) 0 -}}
+        {{- $fmtAct := eq $fk "format" -}}
+      <details class="filter-dropdown" name="listing-filter-dropdown">
+        <summary class="filter-chip{{ if $fmtAct }} is-active{{ end }}">
+          <span>{{ cond $fmtAct $fv "All formats" }}</span>
+          <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </summary>
+        <div class="filter-dropdown__menu">
+          <a href="{{ $baseHref }}"{{ if not $fmtAct }} aria-current="page"{{ end }}>All formats</a>
+          {{- range $meta.formats -}}
+            {{- $cur := and $fmtAct (eq (urlize $fv) .key) -}}
+          <a href="{{ printf "%sformat/%s/" $baseHref .key }}"{{ if $cur }} aria-current="page"{{ end }}>{{ .name }}</a>
+          {{- end -}}
+        </div>
+      </details>
+      {{- end -}}
+    </div>
+  </div>
+</section>

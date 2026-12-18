@@ -1,0 +1,50 @@
+baseURL = "https://opendatakerala.org/"
+locale = "en-us"
+title = "OpenDataKerala"
+buildFuture = true
+disableKinds = ["taxonomy", "term"]
+
+[outputs]
+  home = ["HTML"]
+  section = ["HTML", "RSS"]
+
+[permalinks]
+  [permalinks.page]
+    posts = "/posts/:contentbasename/"
+
+[frontmatter]
+  date = ["date", "updated", ":default"]
+
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[params]
+  description = "Community-driven initiative dedicated to creating, curating, and sharing open data to drive social and environmental change in Kerala."
+  copyrightYear = "2026"
+  pagerSize = 8
+
+[module]
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+  [[module.mounts]]
+    source = "data"
+    target = "data"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "archetypes"
+    target = "archetypes"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "static/assets"
+    target = "assets/assets"

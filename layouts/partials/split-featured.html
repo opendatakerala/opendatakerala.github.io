@@ -1,0 +1,7 @@
+{{- $pages := . -}}
+{{- $featured := index (where $pages "Params.featured" true) 0 | default (index $pages 0) -}}
+{{- $rest := $pages -}}
+{{- with $featured -}}
+  {{- $rest = $pages | complement (slice .) -}}
+{{- end -}}
+{{- return (dict "featured" $featured "rest" $rest) -}}

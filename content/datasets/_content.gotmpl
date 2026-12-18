@@ -1,0 +1,30 @@
+{{- $categories := dict -}}
+{{- $formats := dict -}}
+
+{{- range partial "scan-frontmatter.html" "content/datasets" -}}
+  {{- range .categories -}}
+    {{- $categories = merge $categories (dict (urlize .) .) -}}
+  {{- end -}}
+  {{- range .formats -}}
+    {{- $formats = merge $formats (dict (urlize .) .) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $pages := slice (dict "path" "all" "title" "All Datasets" "fk" "all" "fv" "All") -}}
+{{- range $slug, $val := $categories -}}
+  {{- $pages = $pages | append (dict "path" (printf "category/%s" $slug) "title" (printf "Datasets — %s" $val) "fk" "category" "fv" $val) -}}
+{{- end -}}
+{{- range $slug, $val := $formats -}}
+  {{- $pages = $pages | append (dict "path" (printf "format/%s" $slug) "title" (printf "Datasets — %s" $val) "fk" "format" "fv" $val) -}}
+{{- end -}}
+
+{{- range $pages -}}
+  {{- $.AddPage (dict
+    "kind" "section"
+    "path" .path
+    "title" .title
+    "outputs" (slice "HTML")
+    "params" (dict "filterKind" .fk "filterValue" .fv)
+    "build" (dict "render" "always" "list" "never")
+  ) -}}
+{{- end -}}

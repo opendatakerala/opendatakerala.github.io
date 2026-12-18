@@ -1,0 +1,15 @@
+{{- $id := .Params.id | default (cond (ne .File nil) .File.ContentBaseName .Path) -}}
+{{- $rawURL := .Params.url | default "" -}}
+{{- $ext := .Params.external | default false -}}
+{{- if not $rawURL -}}
+  {{- with .Params.actions -}}
+    {{- if gt (len .) 0 -}}
+      {{- $first := index . 0 -}}
+      {{- $rawURL = $first.url | default "" -}}
+      {{- $ext = or $ext $first.external -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $url := partial "resolve-url.html" $rawURL -}}
+{{- $ext = or $ext (strings.HasPrefix $rawURL "http://") (strings.HasPrefix $rawURL "https://") -}}
+{{- return (dict "id" $id "url" $url "rawUrl" $rawURL "external" $ext) -}}

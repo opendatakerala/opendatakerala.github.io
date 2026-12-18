@@ -1,0 +1,123 @@
+{{- $home := . -}}
+{{- $featuredPage := false -}}
+{{- with $home.Params.featured -}}
+  {{- $featuredPage = site.GetPage . -}}
+{{- end -}}
+
+{{- $datedPool := where site.RegularPages "Section" "in" (slice "posts" "events") -}}
+{{- range where site.RegularPages "Section" "projects" -}}
+  {{- if .Params.updated -}}{{- $datedPool = $datedPool | append . -}}{{- end -}}
+{{- end -}}
+{{- $datedPool = sort $datedPool "Date" "desc" -}}
+
+{{- if not $featuredPage -}}
+  {{- $featuredPage = index (where $datedPool "Params.featured" true) 0 | default (index $datedPool 0) -}}
+{{- end -}}
+
+{{- $announcements := slice -}}
+{{- range $datedPool -}}
+  {{- if and (ne . $featuredPage) (ne .Params.announce false) -}}
+    {{- $announcements = $announcements | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $announcements = first 6 $announcements -}}
+
+{{- $eyebrow := "" -}}
+{{- $ctaURL := "" -}}
+{{- $media := dict -}}
+{{- $metaItems := slice -}}
+{{- $desc := "" -}}
+{{- $desktopCount := 4 -}}
+
+{{- with $featuredPage -}}
+  {{- $isEvent := eq .Section "events" -}}
+  {{- $isProject := eq .Section "projects" -}}
+  {{- $eyebrow = $home.Params.featured_label | default (cond $isEvent "FEATURED EVENT" (cond $isProject "FEATURED PROJECT" "FEATURED BLOG")) -}}
+  {{- $ctaURL = cond (or $isEvent $isProject) (partial "item-url.html" .) .RelPermalink -}}
+  {{- $img := .Params.image | default "" -}}
+  {{- $media = partial "media-attrs.html" (dict "image" $img "poster" (.Params.poster | default false) "top" (eq .Section "posts")) -}}
+  {{- $desc = .Description | default .Params.description | default "" -}}
+
+  {{- if eq $img "" -}}
+    {{- $desktopCount = 3 -}}
+  {{- else if lt $media.ratio 1.0 -}}
+    {{- $desktopCount = 5 -}}
+  {{- end -}}
+
+  {{- if $isEvent -}}
+    {{- $dates := partial "event-dates.html" . -}}
+    {{- $metaItems = slice
+      (dict "icon" "ph ph-calendar-blank" "text" $dates.shortDate)
+      (dict "icon" "ph ph-map-pin" "text" (.Params.short_location | default .Params.location)) -}}
+  {{- else if $isProject -}}
+    {{- if .Params.updated -}}
+      {{- $metaItems = $metaItems | append (dict "icon" "ph ph-calendar-blank" "text" (printf "Updated %s" (.Date.Format "2 Jan 2006"))) -}}
+    {{- end -}}
+    {{- with .Params.tags -}}
+      {{- $metaItems = $metaItems | append (dict "icon" "ph ph-tag" "text" (delimit (first 2 .) " · ")) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $author := partial "author.html" . -}}
+    {{- $metaItems = slice
+      (dict "icon" "ph ph-calendar-blank" "text" (.Date.Format "2 Jan 2006"))
+      (dict "icon" "ph ph-user" "text" $author.name) -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="latest-grid">
+  {{- with $featuredPage }}
+  <article class="event-card{{ if $media.compactTablet }} event-card--compact-tablet{{ end }}">
+    <span class="eyebrow">{{ $eyebrow }}</span>
+    {{- with .Params.image }}
+    <div class="{{ $media.class }}"{{ with $media.style }} style="{{ . | safeCSS }}"{{ end }}>
+      {{ partial "picture.html" (dict "src" . "alt" ($featuredPage.Params.imageAlt | default $featuredPage.Title) "sizes" "(max-width: 52.5rem) calc(100vw - 4.5rem), 500px" "fetchpriority" "high") }}
+    </div>
+    {{- end }}
+
+    <div class="event-card__body">
+      <div class="event-meta">
+        {{- range $metaItems }}
+        <span><i class="{{ .icon }}" aria-hidden="true"></i> {{ .text }}</span>
+        {{- end }}
+      </div>
+
+      <h3>{{ .Title }}</h3>
+      {{- with $desc }}<p>{{ . }}</p>{{ end }}
+      <a class="pill pill--primary" href="{{ $ctaURL }}">
+        Read More <img src="{{ "assets/arrow-right.svg" | relURL }}" alt="" />
+      </a>
+    </div>
+  </article>
+  {{- end }}
+
+  <section class="announcements" aria-label="Announcements">
+    <span class="eyebrow">ANNOUNCEMENTS</span>
+    <div class="announcements-list">
+      {{- range $i, $item := $announcements -}}
+        {{- $kind := cond (eq $item.Section "events") "EVENT" (cond (eq $item.Section "projects") "PROJECT" "BLOG") -}}
+        {{- $metaText := printf "Posted on %s" ($item.Date.Format "2 Jan 2006") -}}
+        {{- $href := $item.RelPermalink -}}
+        {{- if eq $item.Section "events" -}}
+          {{- $dates := partial "event-dates.html" $item -}}
+          {{- $metaText = printf "%s · %s" $dates.shortDate ($item.Params.short_location | default $item.Params.location) -}}
+          {{- $href = partial "item-url.html" $item -}}
+        {{- else if eq $item.Section "projects" -}}
+          {{- $metaText = printf "Updated %s" ($item.Date.Format "2 Jan 2006") -}}
+          {{- $href = partial "item-url.html" $item -}}
+        {{- end -}}
+      <a class="update{{ if ge $i $desktopCount }} update--mobile-only{{ end }}" href="{{ $href }}">
+        {{- with $item.Params.image }}
+        <div class="media media--square{{ if eq $item.Section "posts" }} media--top{{ end }}">
+          {{ partial "picture.html" (dict "src" . "alt" ($item.Params.imageAlt | default $item.Title) "sizes" "100px" "lazy" true) }}
+        </div>
+        {{- end }}
+        <span class="update-body">
+          <small>{{ $kind }}</small>
+          <strong>{{ $item.Title }}</strong>
+          <em>{{ $metaText }}</em>
+        </span>
+      </a>
+      {{- end -}}
+    </div>
+  </section>
+</div>

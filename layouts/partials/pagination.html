@@ -1,0 +1,25 @@
+{{- $p := .paginator -}}
+{{- $page := .page -}}
+{{- $fk := $page.Params.filterKind | default "" -}}
+{{- $secPage := site.GetPage (printf "/%s" $page.Section) -}}
+{{- $perPage := site.Params.pagerSize | default 8 -}}
+{{- if and (eq $fk "all") (gt $p.TotalNumberOfElements $perPage) $secPage -}}
+<nav class="pagination" aria-label="Pagination">
+  <a class="pagination__all" href="{{ $secPage.RelPermalink }}">Show {{ $perPage }} per page</a>
+</nav>
+{{- else if gt $p.TotalPages 1 -}}
+<nav class="pagination" aria-label="Pagination">
+  {{- if $p.HasPrev -}}
+    <a href="{{ $p.Prev.URL }}" rel="prev">Previous</a>
+  {{- end -}}
+  {{- range $p.Pagers -}}
+    <a href="{{ .URL }}"{{ if eq .PageNumber $p.PageNumber }} aria-current="page"{{ end }}>{{ .PageNumber }}</a>
+  {{- end -}}
+  {{- if $p.HasNext -}}
+    <a href="{{ $p.Next.URL }}" rel="next">Next</a>
+  {{- end -}}
+  {{- if and (eq $fk "") $secPage -}}
+    <a class="pagination__all" href="{{ printf "%sall/" $secPage.RelPermalink }}">View all</a>
+  {{- end -}}
+</nav>
+{{- end -}}

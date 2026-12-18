@@ -1,0 +1,38 @@
+{{- $years := dict -}}
+{{- $tags := dict -}}
+{{- $authors := dict -}}
+
+{{- range partial "scan-frontmatter.html" "content/posts" -}}
+  {{- with (.date | default .updated) -}}
+    {{- $y := (time.AsTime (printf "%v" .)).Format "2006" -}}
+    {{- $years = merge $years (dict $y $y) -}}
+  {{- end -}}
+  {{- $a := .author | default "odk" -}}
+  {{- $authors = merge $authors (dict (urlize $a) $a) -}}
+  {{- range .tags -}}
+    {{- $tags = merge $tags (dict (strings.TrimPrefix "#" . | urlize) .) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $pages := slice (dict "path" "all" "title" "All Blogs" "fk" "all" "fv" "All") -}}
+{{- range $slug, $val := $tags -}}
+  {{- $pages = $pages | append (dict "path" (printf "tag/%s" $slug) "title" (printf "Blogs — %s" $val) "fk" "tag" "fv" $val) -}}
+{{- end -}}
+{{- range $y, $_ := $years -}}
+  {{- $pages = $pages | append (dict "path" (printf "year/%s" $y) "title" (printf "Blogs — %s" $y) "fk" "year" "fv" $y) -}}
+{{- end -}}
+{{- range $slug, $a := $authors -}}
+  {{- $name := (partial "author.html" (dict "Params" (dict "author" $a))).name -}}
+  {{- $pages = $pages | append (dict "path" (printf "author/%s" $slug) "title" (printf "Blogs — %s" $name) "fk" "author" "fv" $a) -}}
+{{- end -}}
+
+{{- range $pages -}}
+  {{- $.AddPage (dict
+    "kind" "section"
+    "path" .path
+    "title" .title
+    "outputs" (slice "HTML")
+    "params" (dict "filterKind" .fk "filterValue" .fv)
+    "build" (dict "render" "always" "list" "never")
+  ) -}}
+{{- end -}}
