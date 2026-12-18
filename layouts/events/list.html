@@ -1,0 +1,80 @@
+{{ define "main" }}
+{{- $fk := .Params.filterKind | default "" -}}
+{{- $fv := .Params.filterValue | default "" -}}
+{{- $split := partialCached "events-split.html" . "events" -}}
+{{- $allDesc := sort (where site.RegularPages "Section" "events") "Date" "desc" -}}
+{{- $filtered := slice -}}
+
+{{- if eq $fk "all" -}}
+  {{- $filtered = $allDesc -}}
+{{- else if eq $fk "upcoming" -}}
+  {{- $filtered = $split.upcoming -}}
+{{- else if eq $fk "type" -}}
+  {{- $fvSlug := urlize $fv -}}
+  {{- range $allDesc -}}
+    {{- $matched := false -}}
+    {{- range .Params.types -}}
+      {{- if eq (urlize .) $fvSlug -}}{{- $matched = true -}}{{- end -}}
+    {{- end -}}
+    {{- if $matched -}}{{- $filtered = $filtered | append . -}}{{- end -}}
+  {{- end -}}
+{{- else if eq $fk "year" -}}
+  {{- range $allDesc -}}
+    {{- if eq (.Date.Format "2006") $fv -}}{{- $filtered = $filtered | append . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $list := cond (ne $fk "") $filtered $split.previousRest -}}
+{{- $pageSize := cond (eq $fk "all") (cond (gt (len $list) 0) (len $list) 1) (site.Params.pagerSize | default 8) -}}
+{{- $paginator := .Paginate $list $pageSize -}}
+{{- $.Scratch.Set "searchItems" (cond (eq $fk "") $allDesc $filtered) -}}
+
+<main class="listing-main">
+  {{ partial "listing-hero.html" . }}
+
+  {{- if eq $fk "" -}}
+    {{- if and (eq $paginator.PageNumber 1) $split.featured }}
+  <section class="section events-section" aria-labelledby="featured-event-heading" data-search-hide>
+    <h2 class="eyebrow" id="featured-event-heading">FEATURED EVENT</h2>
+    <div class="event-list">
+      {{ partial "event-row.html" $split.featured }}
+    </div>
+  </section>
+    {{- end }}
+
+    {{- if and (eq $paginator.PageNumber 1) (gt (len $split.upcomingRest) 0) }}
+  <section class="section events-section" aria-labelledby="upcoming-events-heading" data-search-hide>
+    <h2 class="eyebrow" id="upcoming-events-heading">UPCOMING EVENTS</h2>
+    <div class="event-list">
+      {{- range $split.upcomingRest }}{{ partial "event-row.html" . }}{{ end -}}
+    </div>
+  </section>
+    {{- end }}
+
+  <section class="section events-section" aria-labelledby="previous-events-heading">
+    {{- if gt (len $paginator.Pages) 0 }}
+    <h2 class="eyebrow eyebrow--muted" id="previous-events-heading" data-search-hide>PREVIOUS EVENTS</h2>
+    {{- end }}
+    <div class="event-list" data-search-list>
+      {{- range $paginator.Pages }}{{ partial "event-row.html" . }}{{ end -}}
+    </div>
+  </section>
+  {{- else -}}
+  <section class="section events-section">
+    <div class="event-list" data-search-list>
+      {{- if gt (len $paginator.Pages) 0 -}}
+        {{- range $paginator.Pages }}{{ partial "event-row.html" . }}{{ end -}}
+      {{- else -}}
+        <p class="listing-empty">No matching events found.</p>
+      {{- end -}}
+    </div>
+  </section>
+  {{- end }}
+
+  {{ partial "pagination.html" (dict "paginator" $paginator "page" .) }}
+</main>
+{{ end }}
+
+{{ define "scripts" }}
+  {{ partial "search-scripts.html" (dict "section" "events" "items" ($.Scratch.Get "searchItems")) }}
+{{ end }}

@@ -1,0 +1,35 @@
+{{- $secPage := site.GetPage (printf "/%s" .Section) -}}
+{{- $secDesc := "" -}}
+{{- with $secPage -}}{{- $secDesc = .Description -}}{{- end -}}
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>
+    {{- if .IsHome -}}
+      {{ .Title }}
+    {{- else if and .IsPage (or (eq .Section "posts") (eq .Section "datasets")) -}}
+      {{ .Title }} — {{ .Site.Title }}
+    {{- else -}}
+      {{ .Site.Title }} — {{ .Title }}
+    {{- end -}}
+  </title>
+  <meta name="description" content="{{ .Description | default $secDesc | default .Site.Params.description }}" />
+  <link rel="icon" type="image/png" href="{{ "favicon.png" | relURL }}" />
+
+  {{- with .OutputFormats.Get "RSS" }}
+  <link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .RelPermalink }}" title="{{ $.Site.Title }} — {{ $.Title }}" />
+  {{- end }}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montaga&family=Nanum+Pen+Script&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  {{ $css := resources.Get "css/style.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" />
+  <noscript><style>.listing-search{display:none}.listing-filters{display:flex}.filter-chip--nojs{display:inline-flex}</style></noscript>
+</head>

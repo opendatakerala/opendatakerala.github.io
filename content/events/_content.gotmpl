@@ -1,0 +1,34 @@
+{{- $types := dict -}}
+{{- $years := dict -}}
+
+{{- range partial "scan-frontmatter.html" "content/events" -}}
+  {{- with (.date | default .updated) -}}
+    {{- $y := (time.AsTime (printf "%v" .)).Format "2006" -}}
+    {{- $years = merge $years (dict $y $y) -}}
+  {{- end -}}
+  {{- range .types -}}
+    {{- $types = merge $types (dict (urlize .) .) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $pages := slice
+  (dict "path" "all" "title" "All Events" "fk" "all" "fv" "All")
+  (dict "path" "upcoming" "title" "Upcoming Events" "fk" "upcoming" "fv" "Upcoming")
+-}}
+{{- range $slug, $val := $types -}}
+  {{- $pages = $pages | append (dict "path" (printf "type/%s" $slug) "title" (printf "Events — %s" $val) "fk" "type" "fv" $val) -}}
+{{- end -}}
+{{- range $y, $_ := $years -}}
+  {{- $pages = $pages | append (dict "path" (printf "year/%s" $y) "title" (printf "Events — %s" $y) "fk" "year" "fv" $y) -}}
+{{- end -}}
+
+{{- range $pages -}}
+  {{- $.AddPage (dict
+    "kind" "section"
+    "path" .path
+    "title" .title
+    "outputs" (slice "HTML")
+    "params" (dict "filterKind" .fk "filterValue" .fv)
+    "build" (dict "render" "always" "list" "never")
+  ) -}}
+{{- end -}}

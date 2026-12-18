@@ -1,0 +1,38 @@
+{{- $home := "" | relURL -}}
+<header class="site-header">
+  <a class="logo" href="{{ $home }}" aria-label="OpenDataKerala home">
+    <img src="{{ "assets/logo.svg" | relURL }}" alt="" width="308" height="45" />
+  </a>
+
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" autocomplete="off" />
+  <label class="nav-backdrop" for="nav-toggle" aria-hidden="true"></label>
+
+  <nav class="nav" id="main-nav" aria-label="Main navigation">
+    <a href="{{ "projects/" | relURL }}"{{ if eq .Section "projects" }} aria-current="page"{{ end }}>Projects</a>
+    <a href="{{ "events/" | relURL }}"{{ if eq .Section "events" }} aria-current="page"{{ end }}>Events</a>
+    <a href="{{ "datasets/" | relURL }}"{{ if eq .Section "datasets" }} aria-current="page"{{ end }}>Datasets</a>
+    <a href="{{ $home }}#stories">News</a>
+    <a href="{{ "blog/" | relURL }}"{{ if or (eq .Section "blog") (eq .Section "posts") }} aria-current="page"{{ end }}>Blogs</a>
+    <a class="pill pill--primary" href="https://t.me/opendatakerala" target="_blank" rel="noopener">
+      Get Involved <img src="{{ "assets/arrow-right.svg" | relURL }}" alt="" />
+    </a>
+  </nav>
+
+  <label class="menu" for="nav-toggle" aria-label="Toggle navigation">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+</header>
+<script>
+  (() => {
+    const t = document.getElementById("nav-toggle");
+    if (!t) return;
+    document.getElementById("main-nav")?.addEventListener("click", (e) => {
+      if (e.target.closest("a[href]")) t.checked = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && t.checked) t.checked = false;
+    });
+  })();
+</script>

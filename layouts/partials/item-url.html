@@ -1,0 +1,30 @@
+{{- $p := . -}}
+{{- $pagerSize := site.Params.pagerSize | default 8 -}}
+{{- $list := slice -}}
+{{- $base := "" -}}
+
+{{- if eq $p.Section "events" -}}
+  {{- $base = "events/" | relURL -}}
+  {{- $split := partialCached "events-split.html" . "events" -}}
+  {{- if and (ne $p $split.featured) (not (in $split.upcoming $p)) -}}
+    {{- $list = $split.previousRest -}}
+  {{- end -}}
+{{- else if eq $p.Section "projects" -}}
+  {{- $base = "projects/" | relURL -}}
+  {{- $all := sort (where site.RegularPages "Section" "projects") "Weight" "asc" -}}
+  {{- $split := partialCached "split-featured.html" $all "projects" -}}
+  {{- if ne $p $split.featured -}}
+    {{- $list = $split.rest -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $pageNum := 1 -}}
+{{- range $idx, $item := $list -}}
+  {{- if eq $item $p -}}
+    {{- $pageNum = add (div $idx $pagerSize) 1 -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $id := $p.Params.id | default (cond (ne $p.File nil) $p.File.ContentBaseName $p.Path) -}}
+{{- $prefix := cond (gt $pageNum 1) (printf "%spage/%d/" $base $pageNum) $base -}}
+{{- return (printf "%s#%s" $prefix $id) -}}

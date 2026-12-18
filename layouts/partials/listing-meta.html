@@ -1,0 +1,68 @@
+{{- $key := . -}}
+{{- $section := cond (eq $key "blogs") "posts" $key -}}
+{{- $pages := where site.RegularPages "Section" $section -}}
+
+{{- $years := slice -}}
+{{- if or (eq $key "events") (eq $key "blogs") -}}
+  {{- range sort $pages "Date" "desc" -}}
+    {{- $y := .Date.Format "2006" -}}
+    {{- if not (in $years $y) -}}{{- $years = $years | append $y -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $authors := slice -}}
+{{- if eq $key "blogs" -}}
+  {{- $counts := dict -}}
+  {{- $names := dict -}}
+  {{- range $pages -}}
+    {{- $k := .Params.author | default "odk" -}}
+    {{- $n := (partial "author.html" .).name -}}
+    {{- $counts = merge $counts (dict $k (add (index $counts $k | default 0) 1)) -}}
+    {{- $names = merge $names (dict $k $n) -}}
+  {{- end -}}
+  {{- $rows := slice -}}
+  {{- range $k, $c := $counts -}}
+    {{- $rows = $rows | append (dict "key" $k "name" (index $names $k) "count" $c) -}}
+  {{- end -}}
+  {{- $authors = sort (sort $rows "name" "asc") "count" "desc" -}}
+{{- end -}}
+
+{{- $slugs := dict -}}
+{{- $categories := slice -}}
+{{- $formats := slice -}}
+{{- if eq $key "events" -}}
+  {{- range $pages -}}
+    {{- range .Params.types -}}
+      {{- $s := urlize . -}}
+      {{- $slugs = merge $slugs (dict $s true) -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if eq $key "datasets" -}}
+  {{- $catMap := dict -}}
+  {{- $fmtMap := dict -}}
+  {{- range $pages -}}
+    {{- range .Params.categories -}}
+      {{- $catMap = merge $catMap (dict (urlize .) .) -}}
+    {{- end -}}
+    {{- range .Params.formats -}}
+      {{- $fmtMap = merge $fmtMap (dict (urlize .) .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $s, $v := $catMap -}}
+    {{- $categories = $categories | append (dict "key" $s "name" $v) -}}
+  {{- end -}}
+  {{- $categories = sort $categories "name" "asc" -}}
+  {{- range $s, $v := $fmtMap -}}
+    {{- $formats = $formats | append (dict "key" $s "name" $v) -}}
+  {{- end -}}
+  {{- $formats = sort $formats "name" "asc" -}}
+{{- else if or (eq $key "blogs") (eq $key "projects") -}}
+  {{- range $pages -}}
+    {{- range .Params.tags -}}
+      {{- $s := strings.TrimPrefix "#" . | urlize -}}
+      {{- $slugs = merge $slugs (dict $s true) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "count" (len $pages) "years" $years "authors" $authors "slugs" $slugs "categories" $categories "formats" $formats) -}}

@@ -1,0 +1,6 @@
+{{- $authorKey := .Params.author | default "odk" -}}
+{{- $author := index hugo.Data.authors $authorKey -}}
+{{- if not $author -}}
+{{- $author = dict "name" ($authorKey | title) "avatar" "assets/author-odk.png" -}}
+{{- end -}}
+{{- return $author -}}

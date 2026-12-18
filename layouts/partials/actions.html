@@ -1,0 +1,12 @@
+{{- with . -}}
+<div class="actions">
+  {{- range . -}}
+    {{- $url := partial "resolve-url.html" .url -}}
+    {{- $variant := .variant | default "primary" -}}
+    {{- $ext := or .external (strings.HasPrefix .url "http://") (strings.HasPrefix .url "https://") -}}
+  <a class="pill pill--{{ $variant }}" href="{{ $url }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>
+    {{ .label }}{{- if eq $variant "primary" }} <img src="{{ "assets/arrow-right.svg" | relURL }}" alt="" />{{- end }}
+  </a>
+  {{- end -}}
+</div>
+{{- end -}}

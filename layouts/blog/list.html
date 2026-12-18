@@ -1,0 +1,75 @@
+{{ define "main" }}
+{{- $fk := .Params.filterKind | default "" -}}
+{{- $fv := .Params.filterValue | default "" -}}
+{{- $all := sort (where site.RegularPages "Section" "posts") "Date" "desc" -}}
+
+{{- $featured := false -}}
+{{- $listPages := slice -}}
+
+{{- if eq $fk "" -}}
+  {{- $split := partialCached "split-featured.html" $all "blog" -}}
+  {{- $featured = $split.featured -}}
+  {{- $listPages = $split.rest -}}
+{{- else if eq $fk "all" -}}
+  {{- $listPages = $all -}}
+{{- else -}}
+  {{- $fvSlug := strings.TrimPrefix "#" $fv | urlize -}}
+  {{- range $all -}}
+    {{- $keep := false -}}
+    {{- if eq $fk "tag" -}}
+      {{- range .Params.tags -}}
+        {{- if eq (strings.TrimPrefix "#" . | urlize) $fvSlug -}}{{- $keep = true -}}{{- end -}}
+      {{- end -}}
+    {{- else if eq $fk "year" -}}
+      {{- $keep = eq (.Date.Format "2006") $fv -}}
+    {{- else if eq $fk "author" -}}
+      {{- $keep = eq (urlize (.Params.author | default "odk")) (urlize $fv) -}}
+    {{- end -}}
+    {{- if $keep -}}{{- $listPages = $listPages | append . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $pageSize := cond (eq $fk "all") (cond (gt (len $listPages) 0) (len $listPages) 1) (site.Params.pagerSize | default 8) -}}
+{{- $paginator := .Paginate $listPages $pageSize -}}
+{{- $.Scratch.Set "searchItems" (cond (eq $fk "") $all $listPages) -}}
+
+<main class="listing-main">
+  {{ partial "listing-hero.html" . }}
+
+  <section class="section section--blog">
+    {{- if and (eq $fk "") (eq $paginator.PageNumber 1) $featured -}}
+    <article class="featured" data-search-hide>
+      <div class="featured-copy">
+        <span class="eyebrow">FEATURED</span>
+        <h2><a href="{{ $featured.RelPermalink }}">{{ $featured.Title }}</a></h2>
+        <p>{{ $featured.Description }}</p>
+        <a class="read-link" href="{{ $featured.RelPermalink }}">Read more &rarr;</a>
+        <div class="author-meta">
+          {{ partial "author-badge.html" (dict "page" $featured "lazy" false) }}
+          <time datetime="{{ $featured.Date.Format "2006-01-02" }}">{{ $featured.Date.Format "January 2, 2006" }}</time>
+        </div>
+      </div>
+      {{- with $featured.Params.image }}
+      <a class="media" href="{{ $featured.RelPermalink }}" aria-label="Read {{ $featured.Title }}">
+        {{ partial "picture.html" (dict "src" . "alt" ($featured.Params.imageAlt | default $featured.Title) "sizes" "(max-width: 60rem) calc(100vw - 2.5rem), 525px" "fetchpriority" "high") }}
+      </a>
+      {{- end }}
+    </article>
+    {{- end -}}
+
+    <div class="post-list" data-search-list>
+      {{- if gt (len $paginator.Pages) 0 -}}
+        {{- range $paginator.Pages -}}{{ partial "post-row.html" . }}{{- end -}}
+      {{- else if ne $fk "" -}}
+        <p class="listing-empty">No matching blog posts found.</p>
+      {{- end -}}
+    </div>
+  </section>
+
+  {{ partial "pagination.html" (dict "paginator" $paginator "page" .) }}
+</main>
+{{ end }}
+
+{{ define "scripts" }}
+  {{ partial "search-scripts.html" (dict "section" "blogs" "items" ($.Scratch.Get "searchItems")) }}
+{{ end }}

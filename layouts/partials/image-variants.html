@@ -1,0 +1,35 @@
+{{- $path := .path -}}
+{{- $mode := .mode | default "responsive" -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
+{{- $srcset := "" -}}
+
+{{- with resources.Get $path -}}
+  {{- $orig := . -}}
+  {{- $w = $orig.Width -}}
+  {{- $h = $orig.Height -}}
+  {{- $q := cond (eq (lower (path.Ext $path)) ".png") 82 76 -}}
+
+  {{- if eq $mode "avatar" -}}
+    {{- $av := cond (and (ge $w 64) (ge $h 64)) ($orig.Fill "64x64 Center webp q80") ($orig.Process "webp q88") -}}
+    {{- $srcset = $av.RelPermalink -}}
+  {{- else -}}
+    {{- $widths := slice -}}
+    {{- range (slice 240 480 640 768) -}}
+      {{- if gt (float $w) (mul (float .) 1.20) -}}
+        {{- $widths = $widths | append . -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $topW := cond (gt $w 1280) 1280 $w -}}
+    {{- $widths = $widths | append $topW -}}
+
+    {{- $parts := slice -}}
+    {{- range $widths -}}
+      {{- $res := cond (eq . $w) ($orig.Process (printf "webp q%d" $q)) ($orig.Resize (printf "%dx webp q%d" . $q)) -}}
+      {{- $parts = $parts | append (printf "%s %dw" $res.RelPermalink .) -}}
+    {{- end -}}
+    {{- $srcset = delimit $parts ", " -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "w" $w "h" $h "srcset" $srcset) -}}

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+
+{{ partial "head.html" . }}
+
+<body>
+  <div class="page{{ if .IsHome }} page--home{{ else if eq .Section "posts" }} page--article{{ end }}" id="top">
+    {{ partial "header.html" . }}
+
+    {{ block "main" . }}{{ end }}
+
+    {{ partial "footer.html" . }}
+  </div>
+  {{ block "scripts" . }}{{ end }}
+</body>
+
+</html>

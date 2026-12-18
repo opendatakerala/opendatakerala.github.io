@@ -1,0 +1,41 @@
+{{- $id := .Params.id | default (cond (ne .File nil) .File.ContentBaseName .Path) -}}
+{{- $updatedText := .Params.updatedLabel -}}
+{{- if and (not $updatedText) (not .Date.IsZero) -}}
+  {{- $updatedText = printf "Updated %s" (.Date.Format "Jan 2006") -}}
+{{- end -}}
+{{- $icons := dict "election" "ph ph-bank" "health" "ph ph-heartbeat" "boundaries" "ph ph-polygon" "maps" "ph ph-map-trifold" -}}
+<article class="dataset-card" id="{{ $id }}">
+  <div class="dataset-card__body">
+    {{- with .Params.categories }}
+    <div class="dataset-badges" aria-label="Dataset categories">
+      {{- range . }}
+        {{- $key := lower (urlize .) -}}
+        {{- $icon := index $icons $key | default "ph ph-database" -}}
+        {{- $mod := cond (isset $icons $key) $key "default" -}}
+      <span class="dataset-badge dataset-badge--{{ $mod }}">
+        <i class="{{ $icon }}" aria-hidden="true"></i>
+        {{ upper . }}
+      </span>
+      {{- end }}
+    </div>
+    {{- end }}
+    <h3 class="dataset-card__title">
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </h3>
+    {{- with (.Params.description | default .Description) }}
+    <p class="dataset-card__desc">{{ . }}</p>
+    {{- end }}
+  </div>
+  <div class="dataset-card__meta">
+    {{- with .Params.formats }}
+    <div class="dataset-formats" aria-label="Available formats">
+      {{- range . }}
+      <span class="dataset-format">{{ . }}</span>
+      {{- end }}
+    </div>
+    {{- end }}
+    {{- with $updatedText }}
+    <span class="dataset-updated">{{ . }}</span>
+    {{- end }}
+  </div>
+</article>

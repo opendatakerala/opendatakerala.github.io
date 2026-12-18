@@ -1,0 +1,61 @@
+{{ define "main" }}
+{{- $fk := .Params.filterKind | default "" -}}
+{{- $fv := .Params.filterValue | default "" -}}
+{{- $all := sort (where site.RegularPages "Section" "projects") "Weight" "asc" -}}
+
+{{- $featured := false -}}
+{{- $list := slice -}}
+
+{{- if eq $fk "all" -}}
+  {{- $list = $all -}}
+{{- else if eq $fk "tag" -}}
+  {{- $fvSlug := strings.TrimPrefix "#" $fv | urlize -}}
+  {{- range $all -}}
+    {{- $matched := false -}}
+    {{- range .Params.tags -}}
+      {{- if eq (strings.TrimPrefix "#" . | urlize) $fvSlug -}}{{- $matched = true -}}{{- end -}}
+    {{- end -}}
+    {{- if $matched -}}{{- $list = $list | append . -}}{{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $split := partialCached "split-featured.html" $all "projects" -}}
+  {{- $featured = $split.featured -}}
+  {{- $list = $split.rest -}}
+{{- end -}}
+
+{{- $pageSize := cond (eq $fk "all") (cond (gt (len $list) 0) (len $list) 1) (site.Params.pagerSize | default 8) -}}
+{{- $paginator := .Paginate $list $pageSize -}}
+{{- $.Scratch.Set "searchItems" (cond (eq $fk "") $all $list) -}}
+
+<main class="listing-main">
+  {{ partial "listing-hero.html" . }}
+
+  {{- if and (eq $fk "") (eq $paginator.PageNumber 1) $featured }}
+  <section class="section projects-section" aria-labelledby="latest-project-heading" data-search-hide>
+    <h2 class="eyebrow" id="latest-project-heading">LATEST PROJECT</h2>
+    {{ partial "project-card.html" (dict "page" $featured "featured" true) }}
+  </section>
+  {{- end }}
+
+  <section class="section projects-section"{{ if eq $fk "" }} aria-labelledby="archive-projects-heading"{{ end }}>
+    {{- if eq $fk "" }}
+    <h2 class="eyebrow eyebrow--muted" id="archive-projects-heading" data-search-hide>ALL PROJECTS</h2>
+    {{- end }}
+    <div class="projects-grid" data-search-list>
+      {{- if gt (len $paginator.Pages) 0 -}}
+        {{- range $paginator.Pages -}}
+          {{ partial "project-card.html" (dict "page" . "featured" false "activeTag" $fv) }}
+        {{- end -}}
+      {{- else if ne $fk "" -}}
+        <p class="listing-empty">No matching projects found.</p>
+      {{- end -}}
+    </div>
+  </section>
+
+  {{ partial "pagination.html" (dict "paginator" $paginator "page" .) }}
+</main>
+{{ end }}
+
+{{ define "scripts" }}
+  {{ partial "search-scripts.html" (dict "section" "projects" "items" ($.Scratch.Get "searchItems") "activeTag" (.Params.filterValue | default "")) }}
+{{ end }}

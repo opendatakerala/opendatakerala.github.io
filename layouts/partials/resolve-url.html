@@ -1,0 +1,5 @@
+{{- $u := . -}}
+{{- if and $u (not (findRE "^(https?:|mailto:|tel:|#|//)" $u)) -}}
+  {{- $u = strings.TrimPrefix "/" $u | relURL -}}
+{{- end -}}
+{{- return $u -}}

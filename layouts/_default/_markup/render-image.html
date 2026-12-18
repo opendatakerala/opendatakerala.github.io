@@ -1,0 +1,6 @@
+<figure>
+  {{ partial "picture.html" (dict "src" .Destination "alt" .Text "sizes" "(max-width: 42.5rem) calc(100vw - 2.5rem), 640px") }}
+  {{- with .Title }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>

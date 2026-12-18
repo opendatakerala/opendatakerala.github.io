@@ -1,0 +1,27 @@
+{{- $p := .page -}}
+{{- $featured := .featured | default false -}}
+{{- $activeTag := .activeTag | default "" -}}
+{{- $activeSlug := strings.TrimPrefix "#" $activeTag | urlize -}}
+{{- $link := partial "item-link.html" $p -}}
+{{- $tags := $p.Params.tags -}}
+<article class="{{ cond $featured "project-featured" "project-card" }}" id="{{ $link.id }}">
+  {{- with $p.Params.image }}
+  <a class="media" href="{{ $link.url }}"{{ if $link.external }} target="_blank" rel="noopener"{{ end }} aria-label="{{ $p.Title }}">
+    {{ partial "picture.html" (dict "src" . "alt" ($p.Params.imageAlt | default $p.Title) "sizes" "(max-width: 52.5rem) calc(100vw - 2rem), 540px" "lazy" (not $featured) "fetchpriority" (cond $featured "high" "")) }}
+  </a>
+  {{- end }}
+  <div class="project-details">
+    <h3><a href="{{ $link.url }}"{{ if $link.external }} target="_blank" rel="noopener"{{ end }}>{{ $p.Title }}</a></h3>
+    <p>{{ $p.Params.description }}</p>
+    {{- with $tags }}
+    <div class="tags" aria-label="Project tags">
+      {{- range . }}
+        {{- $isAct := and (ne $activeSlug "") (eq (strings.TrimPrefix "#" . | urlize) $activeSlug) -}}
+        {{- $tagHref := cond $isAct ("projects/" | relURL) (printf "projects/tag/%s/" (strings.TrimPrefix "#" . | urlize) | relURL) -}}
+      <a href="{{ $tagHref }}"{{ if $isAct }} class="is-active"{{ end }}>{{ . }}</a>
+      {{- end }}
+    </div>
+    {{- end }}
+    {{ partial "actions.html" $p.Params.actions }}
+  </div>
+</article>

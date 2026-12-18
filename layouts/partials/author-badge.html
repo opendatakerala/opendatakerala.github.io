@@ -1,0 +1,5 @@
+{{- $author := partial "author.html" .page -}}
+<span class="author">
+  {{ partial "picture.html" (dict "src" $author.avatar "alt" "" "avatar" true "width" 25 "height" 25 "lazy" (.lazy | default false)) }}
+  <span>{{ $author.name }}</span>
+</span>
