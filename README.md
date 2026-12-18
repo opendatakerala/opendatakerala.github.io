@@ -244,4 +244,4 @@ Built-in Hugo taxonomies are disabled (`disableKinds = ["taxonomy", "term"]`). I
 2. `.github/workflows/pages.yml` builds the site with Hugo Extended `0.167.0` (`HUGO_ENVIRONMENT=production hugo --minify`) on every push to `main` (or manual workflow dispatch) and deploys `./public` to GitHub Pages (rebuilding also moves past events from *Upcoming* to *Previous*).
 3. **GitHub Pages setup**:
    - In **Settings → Pages**, set **Source** to **GitHub Actions**.
-   - `hugo.toml` currently targets `baseURL = "https://perpetrator1.github.io/odk.github.io/"`. If deploying to a custom domain (such as `https://opendatakerala.org/`), update `baseURL` in `hugo.toml`, set the custom domain in **Settings → Pages** (or add `static/CNAME`), and point the domain's DNS records to GitHub Pages.
+   - `hugo.toml` targets `baseURL = "https://opendatakerala.org/"`. Ensure the custom domain (`opendatakerala.org`) is configured in **Settings → Pages** and the domain's DNS records point to GitHub Pages.
