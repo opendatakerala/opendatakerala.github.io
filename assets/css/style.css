@@ -1318,6 +1318,22 @@ a.logo:hover { opacity: 0.85; }
   border-radius: clamp(1rem, 2.5vw, 1.5rem);
 }
 
+.event-row .media {
+  width: 100%;
+  max-width: 25rem;
+  aspect-ratio: auto;
+}
+
+.event-row .media--square {
+  aspect-ratio: 1 / 1;
+}
+
+.event-row .media img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
 .pagination {
   display: flex;
   align-items: center;
