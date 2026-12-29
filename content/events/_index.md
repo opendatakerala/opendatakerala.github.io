@@ -2,8 +2,8 @@
 title: "Events"
 description: "Mapathons, conferences, workshops, and meetups from the OpenDataKerala community and partner collectives."
 eyebrow: "EVENTS"
-heading: "Where the community meets."
-lead: "OpenDataKerala collaborates with communities and institutions across Kerala to host mapathons, workshops, and open-knowledge conferences."
+heading: "Where We Meet"
+lead: "Mapathons, workshops, and open-knowledge conferences hosted with communities across Kerala."
 aliases:
   - "/events.html"
 cascade:
