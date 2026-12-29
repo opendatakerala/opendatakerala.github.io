@@ -15,7 +15,7 @@
       <div class="author-meta article-meta">
         {{ partial "author-badge.html" (dict "page" . "lazy" false) }}
         <span class="dot" aria-hidden="true">&bull;</span>
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
         <span class="dot" aria-hidden="true">&bull;</span>
         <span>{{ .ReadingTime }} Minute Read</span>
       </div>
@@ -25,9 +25,15 @@
       {{ .Content }}
 
       <div class="updated">
-        <span>Published: {{ .Date.Format "January 2, 2006" }}</span>
+        <span>Published: {{ .Date.Format "2 Jan 2006" }}</span>
         <span class="dot" aria-hidden="true">&bull;</span>
-        <a href="{{ "blog/" | relURL }}"><i class="ph ph-rss" aria-hidden="true"></i> All Community Posts</a>
+        {{- $blogRSS := "" -}}
+        {{- with site.GetPage "/blog" -}}
+          {{- with .OutputFormats.Get "RSS" -}}
+            {{- $blogRSS = .RelPermalink -}}
+          {{- end -}}
+        {{- end -}}
+        <a href="{{ $blogRSS | default ("blog/index.xml" | relURL) }}"><i class="ph ph-rss" aria-hidden="true"></i> Blog RSS Feed</a>
       </div>
     </div>
 

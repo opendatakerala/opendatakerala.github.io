@@ -1,16 +1,22 @@
+{{- $p := . -}}
+{{- $eager := false -}}
+{{- if reflect.IsMap . -}}
+  {{- $p = .page -}}
+  {{- $eager = .eager | default false -}}
+{{- end -}}
 <article class="post-row">
   <div class="post-meta">
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
-    {{ partial "author-badge.html" (dict "page" . "lazy" true) }}
+    <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2 Jan 2006" }}</time>
+    {{ partial "author-badge.html" (dict "page" $p "lazy" (not $eager)) }}
   </div>
   <div class="post-content">
-    {{- with .Params.image }}
-    <a class="media" href="{{ $.RelPermalink }}" aria-label="Read {{ $.Title }}">
-      {{ partial "picture.html" (dict "src" . "alt" ($.Params.imageAlt | default $.Title) "sizes" "(max-width: 52.5rem) calc(100vw - 2.5rem), 720px" "lazy" true) }}
+    {{- with $p.Params.image }}
+    <a class="media" href="{{ $p.RelPermalink }}" aria-label="Read {{ $p.Title }}">
+      {{ partial "picture.html" (dict "src" . "alt" ($p.Params.imageAlt | default $p.Title) "sizes" "(max-width: 52.5rem) calc(100vw - 2.5rem), 720px" "lazy" (not $eager) "fetchpriority" (cond $eager "high" "")) }}
     </a>
     {{- end }}
-    <a class="post-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
-    <p>{{ .Description }}</p>
-    <a class="read-link" href="{{ .RelPermalink }}">Read more &rarr;</a>
+    <a class="post-title" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
+    <p>{{ $p.Description }}</p>
+    <a class="read-link" href="{{ $p.RelPermalink }}">Read more &rarr;</a>
   </div>
 </article>
