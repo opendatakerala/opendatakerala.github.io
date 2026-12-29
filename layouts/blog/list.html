@@ -31,32 +31,28 @@
 
 {{- $pageSize := cond (eq $fk "all") (cond (gt (len $listPages) 0) (len $listPages) 1) (site.Params.pagerSize | default 8) -}}
 {{- $paginator := .Paginate $listPages $pageSize -}}
-{{- $.Scratch.Set "searchItems" (cond (eq $fk "") $all $listPages) -}}
+{{- $searchItems := $listPages -}}
+{{- if and (eq $fk "") $featured -}}
+  {{- $searchItems = $listPages | append $featured -}}
+{{- end -}}
+{{- $.Scratch.Set "searchItems" $searchItems -}}
 
 <main class="listing-main">
   {{ partial "listing-hero.html" . }}
 
-  <section class="section section--blog">
-    {{- if and (eq $fk "") (eq $paginator.PageNumber 1) $featured -}}
-    <article class="featured" data-search-hide>
-      <div class="featured-copy">
-        <span class="eyebrow">FEATURED</span>
-        <h2><a href="{{ $featured.RelPermalink }}">{{ $featured.Title }}</a></h2>
-        <p>{{ $featured.Description }}</p>
-        <a class="read-link" href="{{ $featured.RelPermalink }}">Read more &rarr;</a>
-        <div class="author-meta">
-          {{ partial "author-badge.html" (dict "page" $featured "lazy" false) }}
-          <time datetime="{{ $featured.Date.Format "2006-01-02" }}">{{ $featured.Date.Format "January 2, 2006" }}</time>
-        </div>
-      </div>
-      {{- with $featured.Params.image }}
-      <a class="media" href="{{ $featured.RelPermalink }}" aria-label="Read {{ $featured.Title }}">
-        {{ partial "picture.html" (dict "src" . "alt" ($featured.Params.imageAlt | default $featured.Title) "sizes" "(max-width: 60rem) calc(100vw - 2.5rem), 525px" "fetchpriority" "high") }}
-      </a>
-      {{- end }}
-    </article>
-    {{- end -}}
+  {{- if and (eq $fk "") (eq $paginator.PageNumber 1) $featured }}
+  <section class="section section--blog" aria-labelledby="featured-post-heading" data-search-hide>
+    <h2 class="eyebrow" id="featured-post-heading">FEATURED POST</h2>
+    <div class="post-list">
+      {{ partial "post-row.html" (dict "page" $featured "eager" true) }}
+    </div>
+  </section>
+  {{- end }}
 
+  <section class="section section--blog"{{ if and (eq $fk "") (gt (len $paginator.Pages) 0) }} aria-labelledby="recent-posts-heading"{{ end }}>
+    {{- if and (eq $fk "") (gt (len $paginator.Pages) 0) }}
+    <h2 class="eyebrow eyebrow--muted" id="recent-posts-heading" data-search-hide>RECENT POSTS</h2>
+    {{- end }}
     <div class="post-list" data-search-list>
       {{- if gt (len $paginator.Pages) 0 -}}
         {{- range $paginator.Pages -}}{{ partial "post-row.html" . }}{{- end -}}
