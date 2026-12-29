@@ -1403,18 +1403,18 @@ a.logo:hover { opacity: 0.85; }
 .dataset-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  height: 2.0625rem;
-  padding: 0 0.75rem 0 0.625rem;
+  gap: 0.4375rem;
+  height: 1.8125rem;
+  padding: 0 0.6875rem 0 0.5625rem;
   border-radius: var(--radius-lg);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
 }
-.dataset-badge i { font-size: 0.9375rem; line-height: 1; flex-shrink: 0; }
+.dataset-badge i { font-size: 0.875rem; line-height: 1; flex-shrink: 0; }
 .dataset-badge--election { background: #ece5fb; color: #321273; }
 .dataset-badge--health { background: #d7f8bf; color: #4c7312; }
 .dataset-badge--boundaries { background: #f2f5c1; color: #6c7312; }
@@ -1456,6 +1456,11 @@ a.logo:hover { opacity: 0.85; }
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+}
+.dataset-card .dataset-format {
+  height: 1.625rem;
+  padding: 0 0.5625rem;
+  font-size: 0.8125rem;
 }
 
 .dataset-updated { color: #6b6b6b; font-size: 0.875rem; font-weight: 400; line-height: 1; white-space: nowrap; }
@@ -2158,14 +2163,13 @@ footer::before {
     border-radius: 1.25rem;
   }
   .dataset-card__body { max-width: none; }
-  .dataset-badge { height: 1.9375rem; font-size: 0.8125rem; }
   .dataset-card__title { margin-bottom: 0.875rem; font-size: 1.375rem; }
   .dataset-card__meta {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.75rem 1rem;
+    gap: 1rem;
     width: 100%;
   }
   .dataset-formats { justify-content: flex-start; }
