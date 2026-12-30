@@ -6,6 +6,6 @@ description: "Community-driven initiative dedicated to creating, curating, and s
 # Optional override: set "events/<id>", "projects/<id>", or "posts/<slug>" to force a specific card.
 # Leave empty ("") to automatically pick the newest dated item with `featured: true` (or newest overall).
 featured: "events/wck-2026"
-# Optional eyebrow override (defaults to "FEATURED EVENT", "FEATURED PROJECT", or "FEATURED BLOG"):
+# Optional eyebrow override (defaults to "FEATURED"):
 # featured_label: "UPCOMING EVENT"
 ---
