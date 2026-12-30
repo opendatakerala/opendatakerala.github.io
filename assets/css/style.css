@@ -876,7 +876,7 @@ a.logo:hover { opacity: 0.85; }
 }
 
 .update small {
-  color: var(--teal);
+  color: var(--muted);
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.15;
